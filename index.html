@@ -566,7 +566,7 @@ async function firebaseStart(){
     }catch{}
   }
   if(!config.projectId||!config.apiKey||!config.authDomain) return;
-  const cdn='https://www.gstatic.com/firebasejs/13.3.0/';
+  const cdn='https://www.gstatic.com/firebasejs/13.4.0/';
   const [app,authentication,firestore]=await Promise.all(['firebase-app.js','firebase-auth.js','firebase-firestore.js'].map(file=>import(cdn+file)));
   api={...authentication,...firestore};
   const instance=app.initializeApp(config);
@@ -946,12 +946,6 @@ $('birthdayForm').onsubmit=async event=>{
     }
   }finally{saving=false;renderBirthdays();}
 };
-let pendingDelete=null,pendingTimer=null;
-function clearPendingDelete(){
-  clearTimeout(pendingTimer);pendingTimer=null;
-  if(pendingDelete){pendingDelete.button?.classList.remove('confirming');if(pendingDelete.button)pendingDelete.button.style.outline='';}
-  pendingDelete=null;
-}
 $('birthdayList').onclick=async event=>{
   const button=event.target.closest('[data-archive-birthday]');
   if(!button)return;
@@ -967,16 +961,8 @@ $('birthdayList').onclick=async event=>{
   const key=button.dataset.archiveBirthday;
   const item=birthdays.find(entry=>entry.id===key);
   if(!item){say('Aniversariante não encontrado. Atualize a página.');return;}
-  // Confirmação na própria página (confirm() pode ser bloqueado pelo navegador e não fazer nada).
-  if(!pendingDelete||pendingDelete.key!==key){
-    clearPendingDelete();
-    pendingDelete={key,button};
-    button.style.outline='3px solid #b6334b';
-    say('Toque de novo na lixeira para excluir '+item.data.name+' definitivamente.');
-    pendingTimer=setTimeout(()=>{clearPendingDelete();say('');},6000);
-    return;
-  }
-  clearPendingDelete();
+  if(!(await askConfirm('Deseja excluir definitivamente o aniversariante '+item.data.name+'?')))return;
+  if(archiving)return;
   archiving=true;
   button.disabled=true;
   say('Excluindo…');
