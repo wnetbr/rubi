@@ -924,22 +924,34 @@ $('birthdayForm').onsubmit=async event=>{
 };
 $('birthdayList').onclick=async event=>{
   const button=event.target.closest('[data-archive-birthday]');
-  if(!button||!ready||archiving||saving)return;
+  if(!button||!ready||archiving||saving||expenseSaving)return;
   const item=birthdays.find(entry=>entry.id===button.dataset.archiveBirthday);
-  if(!item||!confirm('Apagar este aniversariante permanentemente?'))return;
+  if(!item||!confirm('Apagar este aniversariante da lista?'))return;
   archiving=true;button.disabled=true;
   try{
-    await api.deleteDoc(api.doc(db,'users',currentUser.uid,'clients',item.id));
+    const ref=api.doc(db,'users',currentUser.uid,'clients',item.id);
+    await api.runTransaction(db,async transaction=>{
+      const current=await transaction.get(ref);
+      if(!current.exists())throw Error('not-found');
+      const data=current.data();
+      if(data.revision!==item.revision)throw Error('revision-conflict');
+      transaction.update(ref,{'data.archived':true,revision:data.revision+1,updatedAt:api.serverTimestamp()});
+    });
     birthdays=birthdays.filter(entry=>entry.id!==item.id);
-    $('birthdayError').textContent='Aniversariante apagado.';$('birthdayError').className='notice birthday-alert-status success';
+    $('birthdayError').textContent='Aniversariante removido da lista.';
+    $('birthdayError').className='notice birthday-alert-status success';
     renderBirthdays();
   }catch(error){
     button.disabled=false;
-    console.error('Falha ao excluir aniversariante no Firestore:',error);
+    console.error('Falha ao remover aniversariante:',error);
     const permissionDenied=error?.code==='permission-denied';
     $('birthdayError').textContent=permissionDenied
-      ? 'O Firebase bloqueou a exclusão. Publique nas regras do Firestore: allow delete: if owner(); depois tente novamente.'
-      : 'Não foi possível apagar ('+(error?.code||'erro de conexão')+'). O registro continua salvo; confira a conexão e tente novamente.';
+      ? 'O Firebase bloqueou a alteração. Confira se as regras permitem atualização do documento e se você entrou com a conta Google correta.'
+      : error?.message==='revision-conflict'
+        ? 'Este aniversariante foi alterado em outro aparelho. Atualize a página e tente novamente.'
+        : error?.message==='not-found'
+          ? 'Este aniversariante já não existe no banco. Atualize a página.'
+          : 'Não foi possível remover ('+(error?.code||error?.message||'erro de conexão')+'). O registro continua salvo; confira a conexão e tente novamente.';
     $('birthdayError').className='notice';
   }finally{archiving=false;}
 };
