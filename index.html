@@ -136,7 +136,7 @@ button:not(:disabled):active,.nav-link:active{transform:translateY(2px) scale(.9
       <label>Telefone<input name="phone" type="tel" maxlength="30" required placeholder="(00) 00000-0000"></label>
       <button class="primary" id="saveBirthday" type="submit">Adicionar aniversariante</button>
     </form><div class="notice" id="birthdayError" role="status"></div></section>
-    <section class="card"><div class="sectionHead"><div><h2>Lista de aniversariantes</h2><small id="birthdayCount"></small></div></div><div id="birthdayList"></div></section>
+    <section class="card"><div class="sectionHead"><div><h2>Lista de aniversariantes</h2><small id="birthdayCount"></small></div></div><div class="notice" id="birthdayListStatus" role="status" aria-live="polite"></div><div id="birthdayList"></div></section>
   </div>
 </section>
 <section id="gastos" hidden aria-labelledby="expenseTitle">
@@ -922,18 +922,40 @@ $('birthdayForm').onsubmit=async event=>{
     }
   }finally{saving=false;renderBirthdays();}
 };
+let pendingDelete=null,pendingTimer=null;
+function clearPendingDelete(){
+  clearTimeout(pendingTimer);pendingTimer=null;
+  if(pendingDelete){pendingDelete.button?.classList.remove('confirming');if(pendingDelete.button)pendingDelete.button.style.outline='';}
+  pendingDelete=null;
+}
 $('birthdayList').onclick=async event=>{
   const button=event.target.closest('[data-archive-birthday]');
   if(!button)return;
-  const say=(text,ok)=>{$('birthdayError').textContent=text;$('birthdayError').className='notice birthday-alert-status'+(ok?' success':'');};
+  const say=(text,ok)=>{
+    for(const id of ['birthdayListStatus','birthdayError']){
+      const el=$(id);el.textContent=text;el.className='notice'+(id==='birthdayError'?' birthday-alert-status':'')+(ok?' success':'');
+    }
+    $('birthdayListStatus').scrollIntoView?.({block:'nearest'});
+  };
   if(!currentUser||!db){say('Entre com sua conta Google para apagar.');return;}
   if(!ready){say('Sem confirmação do servidor. Reconecte e tente novamente.');return;}
   if(archiving||saving||expenseSaving){say('Aguarde a operação em andamento terminar e tente novamente.');return;}
-  const item=birthdays.find(entry=>entry.id===button.dataset.archiveBirthday);
+  const key=button.dataset.archiveBirthday;
+  const item=birthdays.find(entry=>entry.id===key);
   if(!item){say('Aniversariante não encontrado. Atualize a página.');return;}
-  if(!confirm('Deseja excluir definitivamente este aniversariante?'))return;
+  // Confirmação na própria página (confirm() pode ser bloqueado pelo navegador e não fazer nada).
+  if(!pendingDelete||pendingDelete.key!==key){
+    clearPendingDelete();
+    pendingDelete={key,button};
+    button.style.outline='3px solid #b6334b';
+    say('Toque de novo na lixeira para excluir '+item.data.name+' definitivamente.');
+    pendingTimer=setTimeout(()=>{clearPendingDelete();say('');},6000);
+    return;
+  }
+  clearPendingDelete();
   archiving=true;
   button.disabled=true;
+  say('Excluindo…');
   const ref=api.doc(db,'users',currentUser.uid,'clients',item.id);
   try{
     try{
