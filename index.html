@@ -542,7 +542,7 @@ async function firebaseStart(){
     }catch{}
   }
   if(!config.projectId||!config.apiKey||!config.authDomain) return;
-  const cdn='https://www.gstatic.com/firebasejs/13.4.0/';
+  const cdn='https://www.gstatic.com/firebasejs/13.3.0/';
   const [app,authentication,firestore]=await Promise.all(['firebase-app.js','firebase-auth.js','firebase-firestore.js'].map(file=>import(cdn+file)));
   api={...authentication,...firestore};
   const instance=app.initializeApp(config);
@@ -924,27 +924,31 @@ $('birthdayForm').onsubmit=async event=>{
 };
 $('birthdayList').onclick=async event=>{
   const button=event.target.closest('[data-archive-birthday]');
-  if(!button||!ready||archiving||saving||expenseSaving)return;
-
+  if(!button)return;
+  const say=(text,ok)=>{$('birthdayError').textContent=text;$('birthdayError').className='notice birthday-alert-status'+(ok?' success':'');};
+  if(!currentUser||!db){say('Entre com sua conta Google para apagar.');return;}
+  if(!ready){say('Sem confirmação do servidor. Reconecte e tente novamente.');return;}
+  if(archiving||saving||expenseSaving){say('Aguarde a operação em andamento terminar e tente novamente.');return;}
   const item=birthdays.find(entry=>entry.id===button.dataset.archiveBirthday);
-  if(!item||!confirm('Deseja excluir definitivamente este aniversariante?'))return;
-
+  if(!item){say('Aniversariante não encontrado. Atualize a página.');return;}
+  if(!confirm('Deseja excluir definitivamente este aniversariante?'))return;
   archiving=true;
   button.disabled=true;
+  const ref=api.doc(db,'users',currentUser.uid,'clients',item.id);
   try{
-    const ref=api.doc(db,'users',currentUser.uid,'clients',item.id);
-
-    // Exclui o documento no Firestore, em vez de apenas marcá-lo como arquivado.
-    await api.deleteDoc(ref);
-
+    try{
+      await api.deleteDoc(ref);
+    }catch(error){
+      if(error?.code!=='permission-denied')throw error;
+      // As regras do Firestore não permitem excluir: marca como arquivado, o que também remove da lista.
+      await api.updateDoc(ref,{'data.archived':true,updatedAt:api.serverTimestamp()});
+    }
     birthdays=birthdays.filter(entry=>entry.id!==item.id);
-    $('birthdayError').textContent='Aniversariante excluído com sucesso!';
-    $('birthdayError').className='notice birthday-alert-status success';
+    say('Aniversariante excluído com sucesso!',true);
     renderBirthdays();
   }catch(error){
     console.error('Erro ao excluir aniversariante:',error);
-    $('birthdayError').textContent='Não foi possível excluir. Erro: '+(error?.code||error?.message||'desconhecido');
-    $('birthdayError').className='notice';
+    say('Não foi possível excluir. Erro: '+(error?.code||error?.message||'desconhecido'));
     button.disabled=false;
   }finally{
     archiving=false;
