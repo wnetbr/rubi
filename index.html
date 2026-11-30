@@ -81,7 +81,7 @@ button:not(:disabled):active,.nav-link:active{transform:translateY(2px) scale(.9
 #moveForm .grid label{align-content:start;grid-template-rows:auto auto}
 #moveForm .grid input,#moveForm .grid select{height:44px}
 
-.birthday-layout{display:grid;grid-template-columns:minmax(260px,360px) minmax(0,1fr);gap:16px;align-items:start}.birthday-form{display:grid;gap:12px}.birthday-form label{display:grid;gap:5px;font-size:13px;font-weight:700}.birthday-day{border:1px solid var(--line);border-radius:16px;padding:14px;margin:0 0 12px;background:linear-gradient(145deg,#fff,#fbf5f9)}.birthday-day h3{margin:0 0 8px;color:#812947;font-size:16px}.birthday-person{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line)}.birthday-person:first-of-type{border-top:0}.birthday-today{border-color:#b85b7b;box-shadow:0 0 0 1px #b85b7b30,0 8px 20px #8f294b12}.birthday-today h3:after{content:'Hoje';margin-left:9px;padding:3px 8px;border-radius:9px;background:#f7e3eb;color:#862442;font-size:11px}.birthday-month{max-width:220px}@media(max-width:850px){.birthday-layout{grid-template-columns:1fr}}@media(max-width:599px){.birthday-layout{gap:12px}.birthday-person{align-items:flex-start}}
+.birthday-layout{display:grid;grid-template-columns:minmax(260px,360px) minmax(0,1fr);gap:16px;align-items:start}.birthday-form{display:grid;gap:12px}.birthday-form label{display:grid;gap:5px;font-size:13px;font-weight:700}.birthday-day{border:1px solid var(--line);border-radius:16px;padding:14px;margin:0 0 12px;background:linear-gradient(145deg,#fff,#fbf5f9)}.birthday-day h3{margin:0 0 8px;color:#812947;font-size:16px}.birthday-person{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line)}.birthday-person:first-of-type{border-top:0}.birthday-today{border-color:#b85b7b;box-shadow:0 0 0 1px #b85b7b30,0 8px 20px #8f294b12}.birthday-today h3:after{content:'Hoje';margin-left:9px;padding:3px 8px;border-radius:9px;background:#f7e3eb;color:#862442;font-size:11px}.birthday-month{max-width:220px}.birthday-alert-tools{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin:0 0 14px}.birthday-alert-tools small{flex:1 1 260px}.birthday-alert-status{margin:8px 0 0}@media(max-width:850px){.birthday-layout{grid-template-columns:1fr}}@media(max-width:599px){.birthday-layout{gap:12px}.birthday-person{align-items:flex-start}}
 </style>
 </head>
 <body>
@@ -124,6 +124,11 @@ button:not(:disabled):active,.nav-link:active{transform:translateY(2px) scale(.9
 </section>
 <section id="aniversariantes" hidden aria-labelledby="birthdayTitle">
   <div class="hero"><div><h1 id="birthdayTitle">Aniversariantes do mês</h1><p id="birthdaySubtitle">Cadastre e acompanhe os aniversários.</p></div><div class="finance-period birthday-month"><label for="birthdayMonth">Mês de referência</label><select id="birthdayMonth"></select></div></div>
+  <div class="birthday-alert-tools">
+    <button type="button" class="primary" id="enableBirthdayNotifications">Ativar notificações com som</button>
+    <small>Ative uma vez neste aparelho para receber o aviso sonoro e a notificação quando o sistema estiver aberto.</small>
+  </div>
+  <div class="notice birthday-alert-status" id="birthdayAlertStatus" role="status" aria-live="polite"></div>
   <div class="birthday-layout">
     <section class="card"><h2>Novo aniversariante</h2><form id="birthdayForm" class="birthday-form" autocomplete="off">
       <label>Nome<input name="name" maxlength="120" required placeholder="Nome da pessoa"></label>
@@ -203,6 +208,11 @@ const groups = [
 const rxRows = ['Longe · OD','Longe · OE','Perto · OD','Perto · OE'];
 const rxCols = ['Esférico','Cilindro','Eixo','Adição','DNP'];
 let records = [], birthdays = [], filter = 'all', draft = null, moveType, mode = '', auth, api, db, currentUser, unsubscribe, ready = false, saving = false, dirty = false;
+// Configure no servidor o endpoint seguro que integra a API oficial do WhatsApp Business.
+// Nunca coloque token da Meta/WhatsApp neste HTML. O endpoint deve enviar somente para clientes
+// que autorizaram receber mensagens e usar um modelo aprovado pela Meta.
+const WHATSAPP_BIRTHDAY_ENDPOINT = ''; // Ex.: https://seu-dominio.com/api/whatsapp/aniversario
+let birthdayAudioContext = null, birthdaySoundEnabled = false;
 const rxKey = (row,col) => 'rx_'+row+'_'+col;
 function rxTable(values) {
   return '<div class="tableWrap"><table class="rx"><thead><tr><th>Visão / olho</th>'+rxCols.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+rxRows.map((row,r)=>'<tr><th>'+row+'</th>'+rxCols.map((col,c)=>'<td>'+(values ? esc(values[rxKey(r,c)]) : '<input maxlength="24" name="'+rxKey(r,c)+'" aria-label="'+row+' — '+col+'">')+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
@@ -784,6 +794,70 @@ $('expenseForm').onsubmit=async event=>{
 };
 
 
+function birthdayGreeting(name){
+  return `Feliz aniversário, ${name}! 🎉 A equipe Ótica Rubi deseja a você um dia maravilhoso, cheio de alegria, saúde e realizações. Obrigado pela confiança em nosso trabalho. Que seu novo ciclo seja repleto de bênçãos! ❤️`;
+}
+function birthdayTodayList(){
+  const today=isoToday();
+  return birthdays.filter(item=>validDate(item.data.date)&&item.data.date.slice(5)===today.slice(5));
+}
+function playBirthdayAlert(){
+  if(!birthdaySoundEnabled||!birthdayAudioContext)return;
+  try{
+    const ctx=birthdayAudioContext, now=ctx.currentTime;
+    [0,0.22,0.44].forEach((offset,index)=>{
+      const oscillator=ctx.createOscillator(), gain=ctx.createGain();
+      oscillator.type='sine'; oscillator.frequency.value=[784,988,1175][index];
+      gain.gain.setValueAtTime(0.0001,now+offset);
+      gain.gain.exponentialRampToValueAtTime(0.16,now+offset+0.025);
+      gain.gain.exponentialRampToValueAtTime(0.0001,now+offset+0.18);
+      oscillator.connect(gain);gain.connect(ctx.destination);
+      oscillator.start(now+offset);oscillator.stop(now+offset+0.2);
+    });
+  }catch(error){console.warn('Som de notificação indisponível.',error);}
+}
+async function enableBirthdayNotifications(){
+  try{
+    const AudioContextClass=window.AudioContext||window.webkitAudioContext;
+    if(AudioContextClass){birthdayAudioContext=new AudioContextClass();await birthdayAudioContext.resume();birthdaySoundEnabled=true;playBirthdayAlert();}
+    if('Notification' in window){
+      const permission=await Notification.requestPermission();
+      $('birthdayAlertStatus').textContent=permission==='granted'?'Notificações ativadas neste aparelho. O aviso será exibido quando o sistema estiver aberto.': 'Som ativado enquanto esta página estiver aberta. Permita notificações nas configurações do navegador para receber avisos na tela.';
+    }else $('birthdayAlertStatus').textContent='Som ativado enquanto esta página estiver aberta. Este navegador não oferece notificações do sistema.';
+    localStorage.setItem('rubiBirthdayNotificationsEnabled','1');
+    checkBirthdayAlerts();
+  }catch(error){$('birthdayAlertStatus').textContent='Não foi possível ativar as notificações neste navegador.';}
+}
+function checkBirthdayAlerts(){
+  if(!ready||!currentUser)return;
+  const people=birthdayTodayList();
+  if(!people.length)return;
+  const today=isoToday(), key='rubiBirthdayAlert-'+currentUser.uid+'-'+today;
+  if(localStorage.getItem(key)=== '1')return;
+  if(!birthdaySoundEnabled && !('Notification' in window && Notification.permission==='granted'))return;
+  localStorage.setItem(key,'1');
+  playBirthdayAlert();
+  const names=people.map(item=>item.data.name).join(', ');
+  $('birthdayAlertStatus').textContent='🎉 Hoje é aniversário de: '+names+'.';
+  if('Notification' in window&&Notification.permission==='granted'){
+    try{new Notification('Aniversário hoje · Ótica Rubi',{body:people.length===1?people[0].data.name+' está fazendo aniversário hoje!':names+' estão fazendo aniversário hoje!',tag:'rubi-birthday-'+today});}catch(error){console.warn(error);}
+  }
+}
+async function sendBirthdayWhatsAppIfConfigured(){
+  if(!WHATSAPP_BIRTHDAY_ENDPOINT||!ready||!currentUser)return;
+  const people=birthdayTodayList(); if(!people.length)return;
+  const today=isoToday(), key='rubiBirthdayWhatsApp-'+currentUser.uid+'-'+today;
+  if(localStorage.getItem(key)==='1')return;
+  try{
+    const response=await fetch(WHATSAPP_BIRTHDAY_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json','Idempotency-Key':key},body:JSON.stringify({date:today,customers:people.map(item=>({id:item.id,name:item.data.name,phone:item.data.phone,message:birthdayGreeting(item.data.name)}))})});
+    if(!response.ok)throw Error('HTTP '+response.status);
+    localStorage.setItem(key,'1');
+    $('birthdayAlertStatus').textContent='Mensagens de aniversário encaminhadas ao serviço de WhatsApp.';
+  }catch(error){console.error('Falha no envio automático de WhatsApp:',error);}
+}
+$('enableBirthdayNotifications').addEventListener('click',enableBirthdayNotifications);
+setInterval(()=>{checkBirthdayAlerts();sendBirthdayWhatsAppIfConfigured();},60000);
+
 function renderBirthdays(){
   const select=$('birthdayMonth');
   const previous=select.value;
@@ -806,6 +880,8 @@ function renderBirthdays(){
     return '<div class="birthday-day '+(isToday?'birthday-today':'')+'"><h3>'+esc(heading)+'</h3>'+items.map(({id,data})=>'<div class="birthday-person"><div><strong>'+esc(data.name)+'</strong><small>'+esc(data.phone)+'</small></div><div class="row-actions"><a href="tel:'+esc(data.phone.replace(/[^+\d]/g,''))+'" aria-label="Ligar para '+esc(data.name)+'">Ligar</a>'+trashButton('archive-birthday',id,'Apagar aniversariante')+'</div></div>').join('')+'</div>';
   }).join(''):'<div class="empty">Nenhum aniversariante cadastrado para este mês.</div>';
   $('birthdayForm').querySelector('button[type="submit"]').disabled=!ready;
+  checkBirthdayAlerts();
+  sendBirthdayWhatsAppIfConfigured();
 }
 $('birthdayForm').onsubmit=async event=>{
   event.preventDefault();
@@ -836,4 +912,15 @@ render();
 showSection();
 firebaseStart().catch(()=>{$('notice').textContent='Falha ao iniciar o Firebase. Confira a configuração e recarregue a página.';});
 </script>
+<!--
+CONFIGURAÇÃO NECESSÁRIA PARA WHATSAPP AUTOMÁTICO:
+1) Hospede um backend HTTPS e configure WHATSAPP_BIRTHDAY_ENDPOINT acima com a URL dele.
+2) No backend, use a API oficial WhatsApp Business Platform/Cloud API; guarde o token apenas no servidor.
+3) Configure um modelo de mensagem de aniversário aprovado pela Meta e valide consentimento/opt-in do cliente.
+4) O endpoint recebe POST JSON com date e customers[{id,name,phone,message}]. Responda HTTP 2xx somente após aceitar o processamento.
+5) O backend deve deduplicar por cliente + data (Idempotency-Key) e registrar resultados. Não confie em chamadas do navegador para agendamento quando a página estiver fechada.
+
+LIMITAÇÃO DE NOTIFICAÇÕES:
+O alerta sonoro e a notificação do navegador funcionam com o sistema aberto e este aparelho autorizado. Para avisar mesmo com a página fechada, é necessário configurar PWA/service worker + push server (ou um serviço de agendamento). O envio automático de WhatsApp também exige backend ativo; GitHub Pages sozinho não executa tarefas em segundo plano.
+-->
 </body></html>
