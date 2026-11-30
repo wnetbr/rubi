@@ -935,7 +935,12 @@ $('birthdayList').onclick=async event=>{
     renderBirthdays();
   }catch(error){
     button.disabled=false;
-    $('birthdayError').textContent='Não foi possível apagar. O registro continua salvo; tente novamente.';$('birthdayError').className='notice';
+    console.error('Falha ao excluir aniversariante no Firestore:',error);
+    const permissionDenied=error?.code==='permission-denied';
+    $('birthdayError').textContent=permissionDenied
+      ? 'O Firebase bloqueou a exclusão. Publique nas regras do Firestore: allow delete: if owner(); depois tente novamente.'
+      : 'Não foi possível apagar ('+(error?.code||'erro de conexão')+'). O registro continua salvo; confira a conexão e tente novamente.';
+    $('birthdayError').className='notice';
   }finally{archiving=false;}
 };
 
