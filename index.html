@@ -657,6 +657,75 @@ dialog#editor .plan-note{padding:2px 4px;font-size:12px;color:#806879}
 }
 @media(max-width:370px){dialog#movement .grid{grid-template-columns:1fr}dialog#movement #moveMemoField,dialog#movement #parcelField{grid-column:1}}
 
+
+
+/* HISTÓRICO UNIVERSAL — cartões responsivos em desktop, tablet e celular */
+dialog#editor .account-panel .tableWrap:has(>#ledger),
+dialog#editor .account-panel .tableWrap:has(#ledger){
+  width:100%!important;max-width:100%!important;min-width:0!important;overflow:visible!important;
+  border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;
+}
+dialog#editor .account-panel #ledger{
+  display:block!important;width:100%!important;max-width:100%!important;min-width:0!important;
+  table-layout:fixed!important;border-collapse:separate!important;border-spacing:0!important;
+}
+dialog#editor .account-panel #ledger thead{display:none!important}
+dialog#editor .account-panel #ledger tbody{
+  display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:13px!important;
+  width:100%!important;min-width:0!important;
+}
+dialog#editor .account-panel #ledger tbody tr{
+  display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  gap:11px 14px!important;width:100%!important;min-width:0!important;margin:0!important;
+  padding:17px!important;border:1px solid #e7d2dd!important;border-radius:21px!important;
+  background:radial-gradient(ellipse at 96% 0,#f5e2eb 0,transparent 48%),linear-gradient(145deg,#fff,#faf1f6)!important;
+  box-shadow:inset 0 1px 0 #fff,0 10px 25px rgba(75,31,53,.09)!important;
+}
+dialog#editor .account-panel #ledger tbody td{
+  display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:center!important;
+  min-width:0!important;width:auto!important;padding:3px 4px!important;margin:0!important;
+  border:0!important;border-radius:0!important;background:transparent!important;
+  color:#3e3038!important;white-space:normal!important;overflow-wrap:anywhere!important;word-break:normal!important;
+  font-size:14px!important;line-height:1.4!important;
+}
+dialog#editor .account-panel #ledger tbody td:before{
+  display:block!important;content:attr(data-label)!important;margin:0 0 4px!important;
+  color:#896879!important;font-size:10px!important;font-weight:850!important;
+  letter-spacing:.07em!important;text-transform:uppercase!important;line-height:1.2!important;
+}
+dialog#editor .account-panel #ledger tbody td:nth-child(1){grid-column:span 1!important}
+dialog#editor .account-panel #ledger tbody td:nth-child(1):before{content:'Data'!important}
+dialog#editor .account-panel #ledger tbody td:nth-child(2){grid-column:span 3!important;font-size:15px!important;font-weight:750!important}
+dialog#editor .account-panel #ledger tbody td:nth-child(2):before{content:'Descrição'!important}
+dialog#editor .account-panel #ledger tbody td:nth-child(3):before{content:'Débito'!important}
+dialog#editor .account-panel #ledger tbody td:nth-child(4):before{content:'Crédito'!important}
+dialog#editor .account-panel #ledger tbody td:nth-child(5):before{content:'D / C'!important}
+dialog#editor .account-panel #ledger tbody td:nth-child(6):before{content:'Saldo'!important}
+dialog#editor .account-panel #ledger tbody td:nth-child(3),
+dialog#editor .account-panel #ledger tbody td:nth-child(4),
+dialog#editor .account-panel #ledger tbody td:nth-child(6){font-variant-numeric:tabular-nums;font-weight:750!important}
+dialog#editor .account-panel #ledger tbody td:nth-child(7){
+  grid-column:1/-1!important;align-items:flex-end!important;padding-top:10px!important;
+  border-top:1px solid #eadce4!important;
+}
+dialog#editor .account-panel #ledger tbody td:nth-child(7):before{content:'Ações'!important;align-self:flex-start!important}
+dialog#editor .account-panel #ledger tbody td:nth-child(7) button{
+  min-width:42px!important;min-height:42px!important;border-radius:13px!important;
+}
+dialog#editor .account-panel #ledger tbody td:empty{display:none!important}
+dialog#editor .account-panel #ledger tbody tr:has(td.empty){display:block!important}
+dialog#editor .account-panel #ledger tbody td.empty{display:block!important;text-align:center!important;padding:15px!important}
+@media(max-width:700px){
+  dialog#editor .account-panel #ledger tbody tr{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px 12px!important;padding:14px!important;border-radius:18px!important}
+  dialog#editor .account-panel #ledger tbody td:nth-child(1),
+  dialog#editor .account-panel #ledger tbody td:nth-child(2){grid-column:span 1!important}
+  dialog#editor .account-panel #ledger tbody td{font-size:13px!important}
+  dialog#editor .account-panel #ledger tbody td:nth-child(2){font-size:14px!important}
+}
+@media(min-width:701px){
+  dialog#editor .account-panel #ledger tbody td:nth-child(7){flex-direction:row!important;justify-content:space-between!important;align-items:center!important}
+}
+
 </style>
 </head>
 <body>
