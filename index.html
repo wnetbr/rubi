@@ -220,6 +220,84 @@ dialog fieldset{border:1px solid #eadfe6;border-radius:17px}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{animation:none!important;transition:none!important}}
 
+
+/* RUBI ATELIER — refinamento de legibilidade, vidro acetinado e navegação */
+:root{--ink:#30232b;--muted:#66535f;--line:#e4d5de;--rubi:#792744;color-scheme:light}
+html{scroll-behavior:smooth}
+body{color:#30232b;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+p,small,.sub,.desktop-title,.side-location{color:#66535f}
+small{font-size:12px;line-height:1.45}
+button,.nav-link,a,input,select,textarea{ -webkit-tap-highlight-color:transparent }
+button{min-height:42px;color:#44313c;border-color:#e2d2dc;background:linear-gradient(145deg,#fff 0%,#f5edf2 100%);box-shadow:inset 0 1px 0 #fff,0 5px 14px #49223812;transition:transform .22s ease,box-shadow .22s ease,background .22s ease}
+button:hover:not(:disabled){transform:translateY(-2px);box-shadow:inset 0 1px #fff,0 10px 22px #4922381c}
+button:active:not(:disabled){transform:translateY(0) scale(.985)}
+button.primary{background:linear-gradient(145deg,#a94b6b,#76213f 78%);border-color:#72203d;box-shadow:inset 0 1px #ffffff65,inset 0 -2px #4a142b44,0 8px 20px #76213f30}
+:focus-visible{outline:3px solid #bd7894!important;outline-offset:3px}
+.sidebar{background:linear-gradient(145deg,#58223dF2,#35192ff5)!important;border-right:1px solid #ffffff28!important;box-shadow:12px 0 42px #32132618!important;backdrop-filter:blur(24px) saturate(145%);-webkit-backdrop-filter:blur(24px) saturate(145%)}
+.sidebar .brand strong,.sidebar .side-location,.sidebar-account{color:#fff1f6!important}
+.sidebar .brand{border-bottom:1px solid #ffffff25;padding-bottom:19px}
+.sidebar nav{display:grid;gap:9px;width:100%}
+.nav-link{position:relative;display:flex;align-items:center;gap:12px;min-width:0;min-height:50px;padding:10px 13px;border:1px solid transparent;border-radius:15px;background:transparent;color:#f7eaf0;text-decoration:none;box-shadow:none;font-size:14px;font-weight:650;line-height:1.25;white-space:normal;overflow:visible}
+.nav-link span{min-width:0;overflow-wrap:anywhere}
+.nav-link svg{display:block;flex:0 0 23px;width:23px!important;height:23px!important;min-width:23px;max-width:23px;overflow:visible;stroke:currentColor;stroke-width:1.8;fill:none}
+.nav-link:hover{background:#ffffff14;border-color:#ffffff20;color:#fff;transform:translateX(2px)}
+.nav-link[aria-current=page]{background:linear-gradient(110deg,#ffffff2b,#ffffff0d);border-color:#ffffff38;color:#fff;box-shadow:inset 3px 0 #edc3d3,inset 0 1px #ffffff18,0 8px 18px #1e0c1928}
+.app-main{min-width:0}
+.topbar{background:#fff9fbd9!important;border-bottom:1px solid #e8dce3!important;backdrop-filter:blur(20px) saturate(150%);-webkit-backdrop-filter:blur(20px) saturate(150%)}
+.card,.access,.metric,.account-panel,dialog,.home-links a{backdrop-filter:blur(18px) saturate(135%);-webkit-backdrop-filter:blur(18px) saturate(135%);border-color:#e7d9e1;box-shadow:inset 0 1px 0 #ffffffd9,0 16px 38px #4a203312,0 3px 9px #4a203308}
+.card{background:linear-gradient(145deg,#ffffffed,#fffafdD9 58%,#f8eff4e8)!important}
+.metric{color:#382733!important;background:linear-gradient(145deg,#ffffffef,#f6edf3e8)!important}
+.metric small{color:#66535f!important;font-size:12px}
+.metric b{color:#58243e!important}
+.hero p,.home-hero p{color:#f9eaf0!important}
+input,select,textarea{color:#30232b!important;background:#fffdfef0!important;border-color:#d9c8d2!important}
+input::placeholder,textarea::placeholder{color:#786873!important;opacity:1}
+label{color:#493743!important}
+thead th{color:#614653!important;background:#f3e8ee!important}
+tbody td{color:#3d3039!important}
+.pill{font-weight:700}
+/* Ícones e controles nunca encolhem nem são recortados */
+svg{max-width:100%;flex-shrink:0;overflow:visible}
+button svg,.row-actions svg,.trash-button svg,.google-login svg{display:block;flex:0 0 auto;width:20px;height:20px;overflow:visible}
+.row-actions{display:flex;align-items:center;justify-content:flex-start;gap:8px;flex-wrap:nowrap;min-width:max-content}
+.row-actions button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-width:42px;min-height:42px;padding:9px 11px;white-space:nowrap}
+.trash-button{width:42px!important;height:42px!important;min-width:42px!important;padding:0!important;display:inline-grid!important;place-items:center;overflow:visible!important}
+.profile-avatar{flex:0 0 auto;overflow:hidden}
+/* Diálogos com vidro fosco e contraste reforçado */
+dialog{background:linear-gradient(145deg,#fffefef5,#fbf3f8ed)!important;border:1px solid #ffffffd9!important;box-shadow:inset 0 1px #fff,0 30px 90px #24101e50!important;backdrop-filter:blur(26px) saturate(145%);-webkit-backdrop-filter:blur(26px) saturate(145%)}
+dialog::backdrop{background:#29152291!important;backdrop-filter:blur(9px) saturate(120%)}
+.dialogFoot{background:linear-gradient(#fffafdf0,#fffafdf5)!important;backdrop-filter:blur(14px)}
+/* Celular: barra inferior em células iguais, ícone centralizado e rótulo legível */
+@media(max-width:950px){
+ body{grid-template-columns:190px minmax(0,1fr)}
+ .sidebar nav{gap:7px}
+ .nav-link{min-width:0}
+}
+@media(max-width:599px) and (orientation:portrait),(max-height:520px) and (pointer:coarse) and (max-width:950px){
+ .sidebar{padding:7px 8px max(7px,env(safe-area-inset-bottom))!important;background:#4a1e35eF!important;border-top:1px solid #ffffff40!important;box-shadow:0 -12px 34px #32132635!important}
+ .sidebar nav{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));align-items:stretch;justify-content:stretch;gap:4px!important;width:100%}
+ .nav-link{box-sizing:border-box;min-width:0!important;width:100%;min-height:58px!important;height:auto;padding:6px 2px!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:4px!important;border:1px solid transparent!important;border-radius:13px!important;font-size:10px!important;line-height:1.12!important;text-align:center;white-space:normal;overflow:visible!important}
+ .nav-link span{display:block;width:100%;max-width:100%;font-size:10px;line-height:1.12;overflow-wrap:anywhere;text-align:center}
+ .nav-link svg{display:block!important;flex:0 0 23px!important;width:23px!important;height:23px!important;min-width:23px!important;max-width:23px!important;max-height:23px!important;margin:0 auto;overflow:visible!important}
+ .nav-link[aria-current=page]{background:#ffffff22!important;border-color:#ffffff38!important;box-shadow:inset 0 1px #ffffff30,0 4px 12px #1d0c1830!important;color:#fff!important}
+ .app-main{padding-bottom:calc(88px + env(safe-area-inset-bottom))!important}
+ .topbar{background:#fffafce8!important}
+ .mobile-brand .brand-logo{max-width:125px;overflow:visible}
+ .row-actions{gap:5px}
+ .row-actions button{min-width:38px;min-height:38px;padding:7px}
+ .trash-button{width:38px!important;height:38px!important;min-width:38px!important}
+ .sectionHead{gap:10px}
+ .sectionHead h2,.card h2{color:#482d3d!important}
+ .metrics .metric small{font-size:11px;color:#62505b!important}
+}
+@media(max-width:370px){
+ .sidebar nav{gap:2px!important}
+ .nav-link{padding-inline:1px!important;font-size:9px!important}
+ .nav-link span{font-size:9px}
+ .nav-link svg{width:21px!important;height:21px!important;min-width:21px!important;flex-basis:21px!important}
+}
+@media(prefers-reduced-motion:no-preference){.card,.metric,.nav-link,button{transition:transform .24s cubic-bezier(.2,.75,.25,1),box-shadow .24s ease,background .24s ease,border-color .24s ease}.app-main>section:not(.access){animation:atelierReveal .42s ease both}@keyframes atelierReveal{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}}
+
 </style>
 </head>
 <body>
