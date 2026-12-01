@@ -446,6 +446,57 @@ tbody td{color:#3d3039!important}
 #financeTable td:last-child{white-space:nowrap}
 @media(max-width:599px){#financeEditDialog .grid{grid-template-columns:1fr 1fr}#financeEditDialog .grid .wide{grid-column:1/-1}}
 
+
+/* CORREÇÃO MOBILE — ficha do cliente sem rolagem horizontal */
+@media (max-width:660px){
+  html,body{max-width:100%;overflow-x:hidden}
+  dialog#editor{width:calc(100vw - 16px);max-width:calc(100vw - 16px);max-height:94dvh;margin:auto;padding:12px;overflow-x:hidden}
+  dialog#editor form,dialog#editor fieldset,dialog#editor .sectionHead,
+  dialog#editor .account-top,dialog#editor .history-head{min-width:0;max-width:100%}
+  dialog#editor fieldset{padding:10px}
+  dialog#editor .tableWrap{width:100%;max-width:100%;overflow:visible}
+  dialog#editor .plan-table,dialog#editor #ledger{display:block;width:100%;max-width:100%;border-collapse:separate;border-spacing:0}
+  dialog#editor .plan-table thead,dialog#editor #ledger thead{display:none}
+  dialog#editor .plan-table tbody,dialog#editor #ledger tbody{display:grid;gap:9px;width:100%}
+  dialog#editor .plan-table tbody tr,dialog#editor #ledger tbody tr{
+    display:grid;width:100%;min-width:0;grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:7px 10px;padding:11px;border:1px solid #eadfe5;border-radius:15px;
+    background:linear-gradient(145deg,#fff,#fbf5f8);box-shadow:inset 0 1px #fff,0 5px 13px #61394f0d;
+  }
+  dialog#editor .plan-table tbody td,dialog#editor #ledger tbody td{
+    display:flex;flex-direction:column;justify-content:center;gap:3px;min-width:0;
+    padding:3px 2px;border:0!important;border-radius:0!important;background:transparent!important;
+    white-space:normal;overflow-wrap:anywhere;font-size:13px;
+  }
+  dialog#editor .plan-table tbody td::before,dialog#editor #ledger tbody td::before{
+    display:block;color:#897580;font-size:10px;font-weight:800;letter-spacing:.045em;text-transform:uppercase;
+  }
+  dialog#editor .plan-table tbody td:nth-child(1)::before{content:'Vencimento'}
+  dialog#editor .plan-table tbody td:nth-child(2)::before{content:'Saldo'}
+  dialog#editor .plan-table tbody td:nth-child(3)::before{content:'Situação'}
+  dialog#editor .plan-table tbody td:nth-child(4){grid-column:1/-1;align-items:stretch;padding-top:7px;border-top:1px solid #eee3e9!important}
+  dialog#editor .plan-table tbody td:nth-child(4)::before{content:'Ação'}
+  dialog#editor .plan-table tbody td:nth-child(4) button{width:100%;min-height:42px}
+  dialog#editor #ledger tbody td:nth-child(1)::before{content:'Data'}
+  dialog#editor #ledger tbody td:nth-child(2)::before{content:'Descrição'}
+  dialog#editor #ledger tbody td:nth-child(3)::before{content:'Débito'}
+  dialog#editor #ledger tbody td:nth-child(4)::before{content:'Crédito'}
+  dialog#editor #ledger tbody td:nth-child(5)::before{content:'D/C'}
+  dialog#editor #ledger tbody td:nth-child(6)::before{content:'Saldo'}
+  dialog#editor #ledger tbody td:nth-child(7){grid-column:1/-1;align-items:stretch;padding-top:7px;border-top:1px solid #eee3e9!important}
+  dialog#editor #ledger tbody td:nth-child(7)::before{content:'Ação'}
+  dialog#editor #ledger tbody td:nth-child(7) button{width:100%;min-height:42px}
+  dialog#editor #ledger tbody td:empty{display:none}
+  dialog#editor .plan-table tbody tr:has(td.empty),dialog#editor #ledger tbody tr:has(td.empty){display:block}
+  dialog#editor .plan-table tbody td.empty,dialog#editor #ledger tbody td.empty{display:block;text-align:center;padding:12px}
+  dialog#editor .dialogFoot{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;position:sticky;bottom:-12px;margin:10px -12px -12px;padding:12px;background:linear-gradient(#fffafdf0,#fffafd);}
+  dialog#editor .dialogFoot button{width:100%;min-width:0;min-height:44px;padding:9px 8px;white-space:normal;font-size:13px}
+  dialog#editor #save{grid-column:1/-1}
+  dialog#editor .account-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%;gap:8px}
+  dialog#editor .account-actions button{min-width:0;width:100%;white-space:normal;padding:10px 8px}
+  dialog#editor .balance-value{overflow-wrap:anywhere}
+}
+
 </style>
 </head>
 <body>
@@ -568,7 +619,7 @@ const groups = [
   ['Cliente',[['name','Nome',true],['cpf','CPF'],['rg','RG'],['phone','Fone'],['work','Trabalho'],['address','Endereço'],['number','Nº'],['district','Bairro'],['reference','P. Ref.']]],
   ['Avalista',[['guarantor','Nome do avalista'],['guarantorAddress','Endereço do avalista'],['guarantorCpf','CPF do avalista'],['guarantorPhone','Fone do avalista'],['guarantorWork','Trabalho do avalista']]],
   ['Receita óptica',[['doctor','Nome do médico']]],
-  ['Nota de pedido',[['sale','Valor da venda (R$)'],['downPayment','Entrada da compra (R$)'],['saleDate','Data da venda'],['payment','Forma de pagamento'],['warranty','Garantia'],['lensWarranty','Garantia da lente'],['lens','Lente'],['signature','Assinatura (nome ou referência à ficha física)']]]
+  ['Nota de pedido',[['sale','Valor da venda (R$)'],['downPayment','Entrada da compra (R$)'],['saleDate','Data da venda'],['payment','Forma de pagamento',true],['warranty','Garantia'],['lensWarranty','Garantia da lente'],['lens','Lente'],['signature','Assinatura (nome ou referência à ficha física)']]]
 ];
 const rxRows = [['Longe · OD',0],['Perto · OD',2],['Perto · OE',3]];
 const rxCols = [['Esférico',0],['Cilindro',1],['Eixo',2],['DNP',4]];
@@ -581,7 +632,7 @@ const rxKey = (row,col) => 'rx_'+row+'_'+col;
 function rxTable(values) {
   return '<div class="tableWrap"><table class="rx"><thead><tr><th>Visão / olho</th>'+rxCols.map(([col])=>'<th>'+col+'</th>').join('')+'</tr></thead><tbody>'+rxRows.map(([row,r])=>'<tr><th>'+row+'</th>'+rxCols.map(([col,c])=>'<td>'+(values ? esc(values[rxKey(r,c)]) : '<input maxlength="24" name="'+rxKey(r,c)+'" aria-label="'+row+' — '+col+'">')+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
 }
-$('fields').innerHTML = groups.map(([title,fields])=>'<fieldset><legend>'+title+'</legend><div class="grid">'+fields.map(([key,label,required])=>'<label'+(required?' class="wide"':'')+'>'+label+'<input name="'+key+'" maxlength="200" '+(required?'required ':'')+(['phone','guarantorPhone'].includes(key)?'type="tel" ':(key==='sale'||key==='downPayment')?'inputmode="decimal" ':key==='saleDate'?'type="date" ':'')+'></label>').join('')+'</div>'+(title==='Receita óptica'?rxTable(): '')+'</fieldset>').join('');
+$('fields').innerHTML = groups.map(([title,fields])=>'<fieldset><legend>'+title+'</legend><div class="grid">'+fields.map(([key,label,required])=>key==='payment'?'<label class="wide">'+label+'<select name="payment" required><option value="">Selecione a forma de pagamento</option><option value="Dinheiro">Dinheiro</option><option value="Pix">Pix</option><optgroup label="Cartão"><option value="Cartão de crédito">Cartão de crédito</option><option value="Cartão de débito">Cartão de débito</option></optgroup></select></label>':'<label'+(required?' class="wide"':'')+'>'+label+'<input name="'+key+'" maxlength="200" '+(required?'required ':'')+(['phone','guarantorPhone'].includes(key)?'type="tel" ':(key==='sale'||key==='downPayment')?'inputmode="decimal" ':key==='saleDate'?'type="date" ':'')+'></label>').join('')+'</div>'+(title==='Receita óptica'?rxTable(): '')+'</fieldset>').join('');
 const id = () => globalThis.crypto?.randomUUID?.() ?? Date.now()+'-'+Math.random().toString(36).slice(2);
 function planList(entries) {
   const debits = entries.filter(item=>item.type==='debit').map(item=>({...item})).sort((a,b)=>a.date.localeCompare(b.date));
@@ -988,8 +1039,8 @@ $('clientForm').onsubmit=async event=>{
   if(!ready || saving) return;
   if(syncDown(false)===false) return;
   const data=formData();
-  if(!data.name || (data.sale && (!Number.isSafeInteger(centsFrom(data.sale)) || centsFrom(data.sale)>999999999))){
-    $('editorError').textContent='Preencha o nome e, se informado, use um valor de venda válido.'; return;
+  if(!data.name || !['Dinheiro','Pix','Cartão de crédito','Cartão de débito'].includes(data.payment) || (data.sale && (!Number.isSafeInteger(centsFrom(data.sale)) || centsFrom(data.sale)>999999999))){
+    $('editorError').textContent='Preencha o nome, selecione a forma de pagamento e, se informado, use um valor de venda válido.'; return;
   }
   const originalRevision=draft.revision;
   const edit={...draft,data,revision:originalRevision+1};
