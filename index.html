@@ -424,6 +424,28 @@ tbody td{color:#3d3039!important}
   .sidebar .nav-link{min-height:54px!important}
 }
 
+
+/* Cadastro responsivo: cada cliente vira um cartão completo no celular */
+@media(max-width:700px){
+  #workspace .tableWrap{overflow:visible!important;border:0!important;background:transparent!important;box-shadow:none!important}
+  #workspace table{display:block!important;width:100%!important;border-collapse:separate!important}
+  #workspace thead{display:none!important}
+  #workspace tbody{display:grid!important;gap:11px!important}
+  #workspace tbody tr{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px!important;padding:13px!important;border:1px solid #eadde5!important;border-radius:17px!important;background:linear-gradient(145deg,#fff,#faf3f7)!important;box-shadow:inset 0 1px #fff,0 8px 20px rgba(66,28,48,.055)!important}
+  #workspace tbody td{display:flex!important;min-width:0!important;flex-direction:column!important;justify-content:center!important;gap:3px!important;padding:8px 2px!important;border:0!important;background:transparent!important;white-space:normal!important;overflow-wrap:anywhere!important;font-size:12px!important}
+  #workspace tbody td:first-child{grid-column:1/-1;padding-top:3px!important}
+  #workspace tbody td:last-child{grid-column:1/-1;padding-top:9px!important;border-top:1px solid #eee3e9!important;margin-top:5px}
+  #workspace tbody td:nth-child(2):before{content:"Situação";font-size:10px;font-weight:800;color:#8a7180;text-transform:uppercase;letter-spacing:.04em}
+  #workspace tbody td:nth-child(3):before{content:"Próx. vencimento";font-size:10px;font-weight:800;color:#8a7180;text-transform:uppercase;letter-spacing:.04em}
+  #workspace tbody td:nth-child(4):before{content:"Próx. parcela";font-size:10px;font-weight:800;color:#8a7180;text-transform:uppercase;letter-spacing:.04em}
+  #workspace tbody td:nth-child(5):before{content:"Saldo em aberto";font-size:10px;font-weight:800;color:#8a7180;text-transform:uppercase;letter-spacing:.04em}
+  #workspace .row-actions{width:100%;min-width:0;justify-content:flex-end;flex-wrap:wrap}
+  #workspace .row-actions button:not(.trash-button){flex:1;min-width:0;justify-content:center}
+}
+#financeTable .finance-edit{min-height:35px;padding:7px 11px;border-radius:11px;color:#762441;background:linear-gradient(145deg,#fff,#f4e8ef);border:1px solid #e8d4df;box-shadow:inset 0 1px #fff,0 4px 10px #5a263b12}
+#financeTable td:last-child{white-space:nowrap}
+@media(max-width:599px){#financeEditDialog .grid{grid-template-columns:1fr 1fr}#financeEditDialog .grid .wide{grid-column:1/-1}}
+
 </style>
 </head>
 <body>
@@ -501,6 +523,7 @@ tbody td{color:#3d3039!important}
 <fieldset class="account-panel"><legend>Compra</legend><div class="account-top"><div><small>Saldo em aberto</small><strong id="balance" class="balance-value"></strong></div><div class="account-actions"><button type="button" id="addDebit">Definir vencimento</button><button type="button" class="primary" id="addCredit">＋ Pagamento</button></div></div><div class="tableWrap"><table class="plan-table"><thead><tr><th>Vencimento</th><th>Saldo</th><th>Situação</th><th></th></tr></thead><tbody id="plan"></tbody></table></div><p id="planNote" class="plan-note"></p><div class="history-head"><h3>Histórico</h3><small id="ledgerSummary"></small></div><div class="tableWrap"><table><thead><tr><th>Data</th><th>Descrição</th><th>Débito</th><th>Crédito</th><th>D/C</th><th>Saldo</th><th></th></tr></thead><tbody id="ledger"></tbody></table></div></fieldset>
 <div class="notice" id="editorError" role="alert"></div><div class="dialogFoot"><button type="button" id="printFicha">Imprimir ficha</button><button type="button" data-close="editor">Fechar</button><button class="primary" id="save">Salvar cadastro</button></div></form></dialog>
 <dialog id="movement" aria-labelledby="movementTitle"><form id="moveForm"><div class="sectionHead"><h2 id="movementTitle"></h2><button type="button" data-close="movement" aria-label="Fechar lançamento">✕</button></div><div class="grid"><label><span id="moveDateLabel">Primeiro vencimento</span><input name="date" type="date" required></label><label id="moveAmountField">Valor pago (R$)<input name="amount" inputmode="decimal" placeholder="0,00" required></label><label id="moveMemoField">Histórico<input name="memo" maxlength="160" required></label><label id="parcelField" class="wide">Parcela vinculada<select name="parcel"></select></label></div><div class="notice" id="moveError" role="alert"></div><div class="dialogFoot"><button type="button" data-close="movement">Cancelar</button><button class="primary">Confirmar lançamento</button></div></form></dialog>
+<dialog id="financeEditDialog" aria-labelledby="financeEditTitle"><form id="financeEditForm"><div class="sectionHead"><h2 id="financeEditTitle">Editar movimentação</h2><button type="button" data-close="financeEditDialog" aria-label="Fechar edição">✕</button></div><div class="grid"><label>Data<input name="date" type="date" required></label><label>Valor (R$)<input name="amount" inputmode="decimal" required></label><label class="wide" id="financeEditMemoField">Descrição<input name="memo" maxlength="160"></label></div><p class="notice" id="financeEditHint"></p><div class="notice" id="financeEditError" role="alert"></div><div class="dialogFoot"><button type="button" data-close="financeEditDialog">Cancelar</button><button class="primary" id="saveFinanceEdit">Salvar alterações</button></div></form></dialog>
 <dialog id="reportDialog" aria-labelledby="reportTitle"><div class="sectionHead"><h2 id="reportTitle">Relatório de clientes</h2><button data-close="reportDialog" aria-label="Fechar relatório">✕</button></div><label>Situação<select id="reportFilter"></select></label><p id="reportTotals"></p><div class="tableWrap" id="reportBody"></div><div class="dialogFoot"><button class="primary" id="printReport">Imprimir relatório</button></div></dialog>
 <dialog id="dueDialog" aria-labelledby="dueTitle"><form id="dueForm">
 <div class="sectionHead"><h2 id="dueTitle">Editar parcela</h2><button type="button" data-close="dueDialog" aria-label="Fechar">✕</button></div>
@@ -665,7 +688,7 @@ function render() {
 }
 function setMode(next,user) {
   mode=next; ready=false; records=[]; expenses=[]; birthdays=[]; resetExpenseEditor(); $('expenseError').textContent=''; $('financeMonth').replaceChildren(); $('expenseMonth').replaceChildren(); filter='all'; $('search').value=''; $('paper').replaceChildren();
-  for(const name of ['movement','editor','reportDialog','dueDialog']) if($(name).open) $(name).close();
+  for(const name of ['movement','editor','reportDialog','dueDialog','financeEditDialog']) if($(name).open) $(name).close();
   $('gate').hidden=Boolean(next); $('workspace').hidden=$('account').hidden=!next;
   const photo=$('avatarPhoto');
   photo.hidden=true;
@@ -1139,7 +1162,7 @@ function financeData(month) {
     if(sale>0){
       if(belongs(record.data.saleDate)){
         totals.sales+=sale;
-        rows.push({date:record.data.saleDate,label:'Venda',memo:record.data.name,amount:sale});
+        rows.push({date:record.data.saleDate,label:'Venda',memo:record.data.name,amount:sale,recordId:record.id,kind:'sale'});
       }else if(!validDate(record.data.saleDate)) totals.undated++;
     }
     for(const entry of record.entries) {
@@ -1147,7 +1170,7 @@ function financeData(month) {
       if(entry.type==='debit') totals.expected+=entry.amount;
       else if(entry.type==='credit') {
         totals.received+=entry.amount;
-        rows.push({date:entry.date,label:'Recebimento',memo:record.data.name+' · '+entry.memo,amount:entry.amount});
+        rows.push({date:entry.date,label:'Recebimento',memo:record.data.name+' · '+entry.memo,amount:entry.amount,recordId:record.id,entryId:entry.id,kind:'credit'});
       }
     }
   }
@@ -1177,12 +1200,80 @@ function renderFinance(){
   $('financeTotals').innerHTML=financeLabels.map(([key,label])=>
     '<article class="metric finance-stat '+(key==='received'?'cash-stat':'')+'"><span>'+label+'</span><b>'+
     brl(totals[key])+'</b>'+'</article>').join('');
-  const headers='<thead><tr><th>Data</th><th>Tipo</th><th>Descrição</th><th>Valor</th></tr></thead>';
-  const items=rows.map(row=>'<tr><td>'+dateLabel(row.date)+'</td><td>'+row.label+'</td><td>'+esc(row.memo)+'</td><td class="noWrap mono">'+brl(row.amount)+'</td></tr>').join('');
+  const headers='<thead><tr><th>Data</th><th>Tipo</th><th>Descrição</th><th>Valor</th><th>Ação</th></tr></thead>';
+  const items=rows.map(row=>'<tr><td>'+dateLabel(row.date)+'</td><td>'+row.label+'</td><td>'+esc(row.memo)+'</td><td class="noWrap mono">'+brl(row.amount)+'</td><td><button type="button" class="finance-edit" data-finance-edit="'+esc(row.recordId)+'" data-kind="'+row.kind+'" data-entry="'+esc(row.entryId||'')+'">Editar</button></td></tr>').join('');
   $('financeTable').innerHTML=(totals.undated?'<p><small>'+totals.undated+' venda(s) sem data. Complete a data na ficha para incluí-las no mês correto.</small></p>':'')+
-    '<table>'+headers+'<tbody>'+(items||'<tr><td colspan="4" class="empty">Nenhuma movimentação neste mês.</td></tr>')+'</tbody></table>';
+    '<div class="tableWrap"><table>'+headers+'<tbody>'+(items||'<tr><td colspan="5" class="empty">Nenhuma movimentação neste mês.</td></tr>')+'</tbody></table></div>';
   $('printFinance').disabled=!ready;
-}
+ }
+let financeEditTarget=null;
+$('financeTable').onclick=event=>{
+  const button=event.target.closest('[data-finance-edit]');
+  if(!button||!ready||saving||expenseSaving)return;
+  const record=records.find(item=>item.id===button.dataset.financeEdit);
+  if(!record)return;
+  const kind=button.dataset.kind;
+  const entry=kind==='credit'?record.entries.find(item=>item.id===button.dataset.entry&&item.type==='credit'):null;
+  if(kind==='credit'&&!entry)return;
+  financeEditTarget={recordId:record.id,kind,entryId:entry?.id||null,revision:record.revision||0};
+  const form=$('financeEditForm');
+  form.elements.date.value=kind==='sale'?record.data.saleDate||'':entry.date;
+  form.elements.amount.value=((kind==='sale'?centsFrom(record.data.sale||''):entry.amount)/100).toFixed(2).replace('.',',');
+  form.elements.memo.value=kind==='credit'?entry.memo:'Venda';
+  form.elements.amount.disabled=kind==='sale'&&record.entries.length>0;
+  form.elements.memo.disabled=kind==='sale';
+  $('financeEditTitle').textContent=kind==='sale'?'Editar venda':'Editar recebimento';
+  $('financeEditHint').textContent=kind==='sale'&&record.entries.length>0?'A data pode ser alterada. O valor fica bloqueado porque já existem parcelas ou pagamentos vinculados.':'Altere os dados e salve. A atualização será gravada no cadastro original do cliente.';
+  $('financeEditError').textContent='';
+  $('financeEditDialog').showModal();
+};
+$('financeEditForm').onsubmit=async event=>{
+  event.preventDefault();
+  if(!financeEditTarget||!ready||saving)return;
+  const form=event.currentTarget;
+  const date=form.elements.date.value;
+  const amount=centsFrom(form.elements.amount.value);
+  const memo=form.elements.memo.value.trim();
+  if(!validDate(date)||!Number.isSafeInteger(amount)||amount<=0||amount>999999999){
+    $('financeEditError').textContent='Informe uma data e um valor válidos.';return;
+  }
+  const record=records.find(item=>item.id===financeEditTarget.recordId);
+  if(!record||record.revision!==(financeEditTarget.revision)){
+    $('financeEditError').textContent='Este cadastro foi atualizado. Feche e tente novamente com os dados mais recentes.';return;
+  }
+  const edit=structuredClone(record);
+  if(financeEditTarget.kind==='sale'){
+    if(edit.entries.length&&amount!==centsFrom(edit.data.sale||'')){
+      $('financeEditError').textContent='Não é possível alterar o valor da venda enquanto existem parcelas ou pagamentos vinculados.';return;
+    }
+    edit.data.saleDate=date;
+    if(!edit.entries.length)edit.data.sale=(amount/100).toFixed(2).replace('.',',');
+  }else{
+    const target=edit.entries.find(item=>item.id===financeEditTarget.entryId&&item.type==='credit');
+    if(!target)return;
+    const otherCredits=edit.entries.filter(item=>item.type==='credit'&&item.id!==target.id).reduce((sum,item)=>sum+item.amount,0);
+    const sale=centsFrom(edit.data.sale||'');
+    const down=edit.entries.filter(item=>item.down&&item.id!==target.id).reduce((sum,item)=>sum+item.amount,0);
+    if(amount>Math.max(sale-down-otherCredits,0)){
+      $('financeEditError').textContent='O valor informado ultrapassa o saldo disponível ('+brl(Math.max(sale-down-otherCredits,0))+').';return;
+    }
+    target.date=date;target.amount=amount;target.memo=memo||'Pagamento';
+  }
+  saving=true;$('saveFinanceEdit').disabled=true;$('saveFinanceEdit').textContent='Salvando…';
+  try{
+    const ref=api.doc(db,'users',currentUser.uid,'clients',edit.id);
+    await api.runTransaction(db,async transaction=>{
+      const snapshot=await transaction.get(ref);
+      if(!snapshot.exists()||(Number(snapshot.data().revision)||0)!==financeEditTarget.revision)throw new Error('alterado');
+      transaction.set(ref,{data:edit.data,entries:edit.entries,revision:financeEditTarget.revision+1,updatedAt:api.serverTimestamp()});
+    });
+    $('financeEditDialog').close();financeEditTarget=null;
+  }catch(error){
+    $('financeEditError').textContent=error.message==='alterado'?'O cadastro foi alterado em outro dispositivo. Atualize os dados antes de editar.':'Não foi possível salvar a movimentação. Confira a conexão e as regras do Firebase.';
+  }finally{
+    saving=false;$('saveFinanceEdit').disabled=false;$('saveFinanceEdit').textContent='Salvar alterações';
+  }
+};
 $('printFinance').onclick=()=>{
   print('Financeiro · '+monthLabel($('financeMonth').value),
     '<p>'+esc($('financeRange').textContent)+'</p>'+
