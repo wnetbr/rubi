@@ -82,6 +82,24 @@ button:not(:disabled):active,.nav-link:active{transform:translateY(2px) scale(.9
 #moveForm .grid input,#moveForm .grid select{height:44px}
 
 .birthday-layout{display:grid;grid-template-columns:minmax(260px,360px) minmax(0,1fr);gap:16px;align-items:start}.birthday-form{display:grid;gap:12px}.birthday-form label{display:grid;gap:5px;font-size:13px;font-weight:700}.birthday-day{border:1px solid var(--line);border-radius:16px;padding:14px;margin:0 0 12px;background:linear-gradient(145deg,#fff,#fbf5f9)}.birthday-day h3{margin:0 0 8px;color:#812947;font-size:16px}.birthday-person{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line)}.birthday-person:first-of-type{border-top:0}.birthday-today{border-color:#b85b7b;box-shadow:0 0 0 1px #b85b7b30,0 8px 20px #8f294b12}.birthday-today h3:after{content:'Hoje';margin-left:9px;padding:3px 8px;border-radius:9px;background:#f7e3eb;color:#862442;font-size:11px}.birthday-month{max-width:220px}.birthday-alert-tools{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin:0 0 14px}.birthday-alert-tools small{flex:1 1 260px}.birthday-alert-status{margin:8px 0 0}.birthday-action{display:inline-grid;place-items:center;width:39px;height:39px;padding:0;border-radius:12px;color:#922a4d;background:linear-gradient(145deg,#fff7fa,#f3e1e9);border:1px solid #ebd0dc;box-shadow:inset 0 1px #fff,0 3px 8px #8b285216;text-decoration:none}.birthday-action svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.birthday-action.whatsapp{color:#18794e;background:linear-gradient(145deg,#f4fff8,#e3f4e9);border-color:#cce8d7}.birthday-actions{display:flex;align-items:center;justify-content:center;gap:7px;flex:none}.birthday-alert-tools .primary[hidden]{display:none!important}.birthday-alert-status.success{background:#e8f5ed;color:#245b3b}.birthday-alert-status.info{background:#f4edf2;color:#65445a}@media(max-width:850px){.birthday-layout{grid-template-columns:1fr}}@media(max-width:599px){.birthday-layout{gap:12px}.birthday-person{align-items:flex-start}}
+
+/* Acabamento aveludado */
+.account-panel{border:1px solid #ead9e2;background:linear-gradient(145deg,#fff,#fbf4f8);box-shadow:inset 0 1px #fff,0 16px 38px #5b243d12,0 3px 8px #5b243d08}
+.account-panel legend{font-size:15px;letter-spacing:.02em}
+.account-top{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:13px 15px;margin:2px 0 14px;border:1px solid #ead5e0;border-radius:19px;background:radial-gradient(ellipse at 85% 0,#f3dce7,transparent 65%),linear-gradient(145deg,#fff,#f7eaf1);box-shadow:inset 0 1px #fff,0 8px 20px #682b4710}
+.account-top small{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#866174}
+.balance-value{display:block;margin-top:2px;color:#792b4a;font-size:clamp(25px,5vw,36px);line-height:1.1;letter-spacing:-.045em;font-variant-numeric:tabular-nums}
+.account-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}.account-actions button{border-radius:13px;box-shadow:inset 0 1px #fff,0 5px 12px #67264012}
+.plan-table{border-collapse:separate;border-spacing:0 5px}.plan-table th{font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+.plan-table td{background:#fff;border-top:1px solid #f0e5eb;border-bottom:1px solid #f0e5eb}
+.plan-table td:first-child{border-left:1px solid #f0e5eb;border-radius:11px 0 0 11px}.plan-table td:last-child{border-right:1px solid #f0e5eb;border-radius:0 11px 11px 0}
+.plan-note{font-size:12px;color:#8a7481;margin:8px 2px 18px}
+.history-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;border-top:1px solid #eadde5;padding-top:15px;margin-top:5px}
+.history-head h3{margin:0;color:#63263f;font-size:17px}.history-head small{font-size:11px}
+dialog#editor{border:1px solid #ead8e2;border-radius:26px;background:linear-gradient(150deg,#fff 0%,#fffafd 55%,#f8eef3 100%);box-shadow:inset 0 1px #fff,0 28px 80px #30132245}
+dialog#editor fieldset{border-color:#eadde5;border-radius:18px}dialog#editor .dialogFoot{background:linear-gradient(#fffafde8,#fffafd)}dialog#editor button{border-radius:14px}
+@media(max-width:599px){.account-top{align-items:flex-start;flex-direction:column}.account-actions{width:100%;justify-content:stretch}.account-actions button{flex:1}.history-head{align-items:flex-start;flex-direction:column}.plan-table th,.plan-table td{padding:9px 7px}}
+
 </style>
 </head>
 <body>
@@ -156,9 +174,9 @@ button:not(:disabled):active,.nav-link:active{transform:translateY(2px) scale(.9
 <footer>Ótica Rubi · Rua João Gabriel, 2324, Centro · Boca do Acre – AM · 98118-3006</footer>
 </main>
 <dialog id="editor" aria-labelledby="editorTitle"><form id="clientForm" autocomplete="off"><div class="sectionHead"><h2 id="editorTitle">Ficha do cliente</h2><button type="button" data-close="editor" aria-label="Fechar ficha">✕</button></div><div id="fields"></div>
-<fieldset><legend>Histórico da compra</legend><p><small>Débito = valor total da venda. Crédito = valor pago (entrada e pagamentos), com a data do pagamento. D/C indica se a linha é Débito (D) ou Crédito (C). Saldo = quanto o cliente ainda deve à loja.</small></p><p id="ledgerSummary" class="mono"></p><div class="actions"><button type="button" id="addDebit">＋ Previsão de parcelas</button><button type="button" id="addCredit">＋ Pagamento</button></div><div class="tableWrap"><table><thead><tr><th>Data</th><th>Histórico</th><th>Débito</th><th>Crédito</th><th>D/C</th><th>Saldo</th><th></th></tr></thead><tbody id="ledger"></tbody></table></div><p id="balance" class="mono"></p><h3>Previsão de parcelas</h3><p><small>É só uma previsão de quantas vezes o cliente vai pagar. Os valores são inteiros; ao mudar o valor ou o vencimento de uma parcela, as demais em aberto se ajustam e o total não muda.</small></p><div class="tableWrap"><table><thead><tr><th>Parcela</th><th>Vencimento</th><th>Valor</th><th>Situação</th><th></th></tr></thead><tbody id="plan"></tbody></table></div><p id="planNote" class="mono"></p></fieldset>
+<fieldset class="account-panel"><legend>Compra</legend><div class="account-top"><div><small>Saldo em aberto</small><strong id="balance" class="balance-value"></strong></div><div class="account-actions"><button type="button" id="addDebit">Definir vencimento</button><button type="button" class="primary" id="addCredit">＋ Pagamento</button></div></div><div class="tableWrap"><table class="plan-table"><thead><tr><th>Vencimento</th><th>Saldo</th><th>Situação</th><th></th></tr></thead><tbody id="plan"></tbody></table></div><p id="planNote" class="plan-note"></p><div class="history-head"><h3>Histórico</h3><small id="ledgerSummary"></small></div><div class="tableWrap"><table><thead><tr><th>Data</th><th>Descrição</th><th>Débito</th><th>Crédito</th><th>D/C</th><th>Saldo</th><th></th></tr></thead><tbody id="ledger"></tbody></table></div></fieldset>
 <div class="notice" id="editorError" role="alert"></div><div class="dialogFoot"><button type="button" id="printFicha">Imprimir ficha</button><button type="button" data-close="editor">Fechar</button><button class="primary" id="save">Salvar cadastro</button></div></form></dialog>
-<dialog id="movement" aria-labelledby="movementTitle"><form id="moveForm"><div class="sectionHead"><h2 id="movementTitle"></h2><button type="button" data-close="movement" aria-label="Fechar lançamento">✕</button></div><div class="grid"><label><span id="moveDateLabel">Primeiro vencimento</span><input name="date" type="date" required></label><label id="moveAmountField">Valor pago (R$)<input name="amount" inputmode="decimal" placeholder="0,00" required></label><label id="moveMemoField">Histórico<input name="memo" maxlength="160" required></label><label id="parcelField" class="wide">Parcela vinculada<select name="parcel"></select></label><label id="countField">Número de parcelas<input name="count" type="number" min="1" max="60" value="1"></label></div><div class="notice" id="moveError" role="alert"></div><div class="dialogFoot"><button type="button" data-close="movement">Cancelar</button><button class="primary">Confirmar lançamento</button></div></form></dialog>
+<dialog id="movement" aria-labelledby="movementTitle"><form id="moveForm"><div class="sectionHead"><h2 id="movementTitle"></h2><button type="button" data-close="movement" aria-label="Fechar lançamento">✕</button></div><div class="grid"><label><span id="moveDateLabel">Primeiro vencimento</span><input name="date" type="date" required></label><label id="moveAmountField">Valor pago (R$)<input name="amount" inputmode="decimal" placeholder="0,00" required></label><label id="moveMemoField">Histórico<input name="memo" maxlength="160" required></label><label id="parcelField" class="wide">Parcela vinculada<select name="parcel"></select></label></div><div class="notice" id="moveError" role="alert"></div><div class="dialogFoot"><button type="button" data-close="movement">Cancelar</button><button class="primary">Confirmar lançamento</button></div></form></dialog>
 <dialog id="reportDialog" aria-labelledby="reportTitle"><div class="sectionHead"><h2 id="reportTitle">Relatório de clientes</h2><button data-close="reportDialog" aria-label="Fechar relatório">✕</button></div><label>Situação<select id="reportFilter"></select></label><p id="reportTotals"></p><div class="tableWrap" id="reportBody"></div><div class="dialogFoot"><button class="primary" id="printReport">Imprimir relatório</button></div></dialog>
 <dialog id="dueDialog" aria-labelledby="dueTitle"><form id="dueForm">
 <div class="sectionHead"><h2 id="dueTitle">Editar parcela</h2><button type="button" data-close="dueDialog" aria-label="Fechar">✕</button></div>
@@ -351,6 +369,7 @@ $('newClient').onclick=()=>openEditor();
 function openEditor(record) {
   draft = record ? structuredClone(record) : {id:id(),data:{saleDate:isoToday()},entries:[],revision:0};
   dirty=false;
+  if(normalizeSingleBalance(draft.entries)) dirty=true;
   $('clientForm').reset();
   for(const field of $('clientForm').elements) if(field.name) field.value=draft.data[field.name]??'';
   $('editorTitle').textContent=record?'Ficha de '+record.data.name:'Novo cliente';
@@ -397,16 +416,32 @@ function ledgerRows(entries,editable) {
   return rows.join('');
 }
 function planRows(entries,editable) {
-  const today = isoToday();
-  return planList(entries).map(item=>{
-    const state = item.alloc>=item.amount ? 'Paga' : item.alloc>0 ? 'Parcial · falta '+brl(item.due) : item.date<today ? 'Vencida' : 'Em aberto';
-    return '<tr><td>'+esc(item.memo)+'</td><td>'+dateLabel(item.date)+'</td><td class="mono noWrap">'+brl(item.amount)+'</td><td>'+state+'</td>'+(editable?'<td class="ledger-actions"><button type="button" data-due="'+esc(item.id)+'">Editar parcela</button>'+(item.alloc>0?'':trashButton('remove',item.id,'Apagar parcela'))+'</td>':'')+'</tr>';
-  }).join('');
+ const today=isoToday();
+ return planList(entries).map(item=>{
+  const state=item.due<=0?'Quitada':item.alloc>0?'Parcial':item.date<today?'Vencida':'Em aberto';
+  return '<tr><td>'+dateLabel(item.date)+'</td><td class="mono noWrap">'+brl(item.due)+'</td><td>'+state+'</td>'+(editable?'<td class="ledger-actions"><button type="button" data-due="'+esc(item.id)+'">Editar</button></td>':'')+'</tr>';
+ }).join('');
 }
-function renumber() {
-  const debits = draft.entries.filter(item=>item.type==='debit').sort((a,b)=>a.date.localeCompare(b.date));
-  debits.forEach((item,i)=>{item.memo = debits.length===1 ? 'Parcela' : 'Parcela '+(i+1)+'/'+debits.length;});
+
+function renumber(){draft.entries.filter(item=>item.type==='debit').forEach(item=>item.memo='Saldo');}
+function normalizeSingleBalance(entries){
+ const debits=entries.filter(item=>item.type==='debit').sort((a,b)=>a.date.localeCompare(b.date));
+ if(debits.length<=1)return false;
+ const total=debits.reduce((sum,item)=>sum+item.amount,0),first=debits[0],ids=new Set(debits.map(item=>item.id));
+ entries.forEach(item=>{if(item.type==='credit'&&ids.has(item.parcel))item.parcel='';});
+ draft.entries=entries.filter(item=>item.type!=='debit');
+ draft.entries.push({...first,memo:'Saldo',amount:total});
+ return true;
 }
+function rebalanceToTarget(){
+ const sale=saleAmount(),target=sale-downTotal(draft.entries);
+ if(!Number.isSafeInteger(sale)||sale<=0||target<=0)return '';
+ const plan=planList(draft.entries);
+ if(!plan.length)return '';
+ draft.entries.find(item=>item.id===plan[0].id).amount=target;
+ return '';
+}
+
 function downTotal(entries) {
   return entries.filter(item=>item.down).reduce((n,item)=>n+item.amount,0);
 }
@@ -453,60 +488,21 @@ function renderLedger(){
   const paid = paidTotal(draft.entries);
   const down = downTotal(draft.entries);
   const sale = saleAmount();
-  $('ledgerSummary').innerHTML = '<strong>Valor total da compra: '+brl(total)+'</strong> · Entrada: '+brl(down)+' · Pago até agora: '+brl(paid)+' · Saldo: '+brl(Math.max(total-paid,0));
+  $('ledgerSummary').textContent = 'Compra '+brl(total)+' · Entrada '+brl(down)+' · Pago '+brl(paid);
   $('ledger').innerHTML = ledgerRows(draft.entries,true) || '<tr><td colspan="7" class="empty">Informe o valor da venda para iniciar o histórico.</td></tr>';
   $('plan').innerHTML = planRows(draft.entries,true) || '<tr><td colspan="5" class="empty">Nenhuma parcela prevista.</td></tr>';
   const planTotal = planList(draft.entries).reduce((n,item)=>n+item.amount,0);
   const target = Number.isSafeInteger(sale) && sale>0 ? sale-down : null;
-  $('planNote').textContent = planTotal ? 'Previsão: '+planList(draft.entries).length+' parcela(s) · soma '+brl(planTotal)+(target!==null && target!==planTotal ? ' — atenção: o valor da venda menos a entrada é '+brl(target) : '') : '';
-  $('balance').textContent = 'Saldo em aberto (quanto ainda deve à loja): '+brl(Math.max(total-paid,0));
+  $('planNote').textContent = planTotal ? 'Um único saldo, reduzido a cada pagamento.' : 'Defina o vencimento para acompanhar o saldo.';
+  $('balance').textContent = brl(Math.max(total-paid,0));
   $('addCredit').disabled = !(total-paid>0);
 }
 let dueEntryId;
 $('dueForm').onsubmit=event=>{
-  event.preventDefault();
-  const form=event.currentTarget.elements;
-  const date=form.date.value;
-  if(!draft || saving || !/^\d{4}-\d{2}-\d{2}$/.test(date) || !validDate(date)) return;
-  const entry=draft.entries.find(item=>item.id===dueEntryId && item.type==='debit');
-  if(!entry) return;
-  const plan=planList(draft.entries);
-  const index=plan.findIndex(item=>item.id===entry.id);
-  const locked=plan[index].alloc>0;
-  let amount=entry.amount;
-  if(!locked){
-    amount=centsFrom(form.amount.value);
-    if(!Number.isSafeInteger(amount) || amount<=0 || amount>999999999){
-      $('dueError').textContent='Informe um valor válido para a parcela.'; return;
-    }
-    if(amount%100!==0){
-      $('dueError').textContent='Use valor inteiro, sem centavos.'; return;
-    }
-  }
-  const others=plan.filter(item=>item.id!==entry.id && item.alloc===0);
-  let split=null;
-  if(amount!==entry.amount){
-    const planTotal=plan.reduce((n,item)=>n+item.amount,0);
-    const lockedSum=plan.filter(item=>item.id!==entry.id && item.alloc>0).reduce((n,item)=>n+item.amount,0);
-    const rest=planTotal-lockedSum-amount;
-    if(!others.length){
-      if(rest!==0){$('dueError').textContent='Não há outras parcelas em aberto para ajustar. Para manter o total, esta parcela deve ser '+brl(planTotal-lockedSum)+'.'; return;}
-    }else{
-      split=splitWhole(rest,others.length);
-      if(!split){$('dueError').textContent='Esse valor deixaria as outras parcelas abaixo de R$ 1,00. Use um valor menor.'; return;}
-    }
-  }
-  let dates=null;
-  if(entry.date!==date){
-    dates=others.map(item=>({id:item.id,date:plusMonths(date,plan.findIndex(x=>x.id===item.id)-index)}));
-    if(dates.some(item=>!validDate(item.date) || item.date.length!==10)){$('dueError').textContent='Não foi possível calcular as datas das outras parcelas.'; return;}
-  }
-  entry.amount=amount; entry.date=date;
-  if(split) others.forEach((item,i)=>{draft.entries.find(x=>x.id===item.id).amount=split[i];});
-  if(dates) for(const item of dates) draft.entries.find(x=>x.id===item.id).date=item.date;
-  renumber(); dirty=true;
-  renderLedger();
-  $('dueDialog').close();
+ event.preventDefault();const form=event.currentTarget.elements,date=form.date.value;
+ if(!draft||saving||!validDate(date))return;
+ const entry=draft.entries.find(item=>item.id===dueEntryId&&item.type==='debit');if(!entry)return;
+ entry.date=date;entry.memo='Saldo';dirty=true;renderLedger();$('dueDialog').close();
 };
 $('ledger').onclick=$('plan').onclick=async event=>{
   const dueButton=event.target.closest('[data-due]');
@@ -518,7 +514,7 @@ $('ledger').onclick=$('plan').onclick=async event=>{
     const locked=planList(draft.entries).find(item=>item.id===entry.id).alloc>0;
     form.date.value=entry.date;
     form.amount.value=(entry.amount/100).toFixed(2).replace('.',',');
-    form.amount.disabled=locked;
+    form.amount.disabled=true;
     form.applyOpen.checked=false;
     $('applyOpenField').hidden=true;
     $('dueError').textContent=locked?'Esta parcela já recebeu pagamento: você pode alterar só o vencimento.':'Ao mudar o valor, as outras parcelas em aberto são recalculadas e o total não muda. Ao mudar o vencimento, as outras parcelas acompanham nos demais meses.';
@@ -576,6 +572,17 @@ function openMove(type){
   if(saving || !draft) return;
   const credit=type==='credit';
   if(!credit){
+    const existing=planList(draft.entries)[0];
+    if(existing){
+      dueEntryId=existing.id;
+      const dueForm=$('dueForm').elements;
+      dueForm.date.value=existing.date;
+      dueForm.amount.value=(existing.amount/100).toFixed(2).replace('.',',');
+      dueForm.amount.disabled=true;
+      $('dueError').textContent='O saldo é atualizado pelos pagamentos. Aqui você altera apenas o vencimento.';
+      $('dueDialog').showModal();
+      return;
+    }
     const problem=installmentProblem(saleAmount());
     if(problem){$('editorError').textContent=problem;return;}
   }
@@ -585,8 +592,8 @@ function openMove(type){
   form.elements.date.value=isoToday();
   form.elements.memo.value='Pagamento';
   const open=Math.max(ledgerTotal(draft.entries)-paidTotal(draft.entries),0);
-  $('movementTitle').textContent=credit?'Registrar pagamento · saldo '+brl(open):'Previsão de parcelas';
-  $('moveDateLabel').textContent=credit?'Data do pagamento':'Primeiro vencimento';
+  $('movementTitle').textContent=credit?'Pagamento · '+brl(open):'Vencimento do saldo';
+  $('moveDateLabel').textContent=credit?'Data':'Vencimento';
   for(const [field,input] of [['moveAmountField','amount'],['moveMemoField','memo']]){
     $(field).hidden=!credit;
     form.elements[input].disabled=!credit;
@@ -594,8 +601,6 @@ function openMove(type){
   $('parcelField').hidden=true;
   form.elements.parcel.disabled=true;
   form.elements.parcel.innerHTML='';
-  $('countField').hidden=credit;
-  form.elements.count.disabled=credit;
   $('moveError').textContent='';
   $('movement').showModal();
 }
@@ -619,21 +624,11 @@ $('moveForm').onsubmit=event=>{
     }
     draft.entries.push({id:id(),type:'credit',date:form.date,memo,amount,parcel:''});
   }else{
-    const sale=saleAmount();
-    const problem=installmentProblem(sale);
+    const sale=saleAmount(),problem=installmentProblem(sale);
     if(problem){$('moveError').textContent=problem;return;}
     const target=sale-downTotal(draft.entries);
-    if(target<=0){$('moveError').textContent='A entrada cobre o valor total da venda; não há parcelas a prever.';return;}
-    const count=Number(form.count);
-    const split=Number.isInteger(count)&&count>=1&&count<=60&&plusMonths(form.date,count-1).length===10 ? splitWhole(target,count) : null;
-    if(!split){
-      $('moveError').textContent='Informe de 1 a 60 parcelas, com pelo menos R$ 1,00 em cada uma.';
-      return;
-    }
-    for(let i=0;i<count;i++){
-      draft.entries.push({id:id(), type:'debit', date:plusMonths(form.date,i), memo:'Parcela', amount:split[i]});
-    }
-    renumber();
+    if(target<=0){$('moveError').textContent='A entrada já quitou a compra.';return;}
+    draft.entries.push({id:id(),type:'debit',date:form.date,memo:'Saldo',amount:target});
   }
   dirty=true;
   $('movement').close();
