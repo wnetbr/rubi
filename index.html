@@ -565,6 +565,98 @@ tbody td{color:#3d3039!important}
   .finance-period{width:100%}
 }
 
+
+
+/* ACABAMENTO FINAL RUBI — modal de pagamento e bloco Compra */
+dialog#movement{
+  width:min(560px,calc(100% - 24px));padding:clamp(18px,3vw,28px);
+  border:1px solid #e8cbd8;border-radius:28px;
+  background:radial-gradient(ellipse at 92% 0%,#f4dce7 0,transparent 48%),linear-gradient(145deg,#fff,#fbf1f6 72%,#f5e8ef);
+  box-shadow:inset 0 1px 0 #fff,0 26px 70px #42152e35,0 5px 16px #66223d20;
+}
+dialog#movement::backdrop{background:#291522a6;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+dialog#movement .sectionHead{padding:0 0 15px;margin-bottom:18px;border-bottom:1px solid #ead8e1}
+dialog#movement h2{font-size:clamp(21px,4vw,27px);font-weight:800;letter-spacing:-.045em;color:#70233f}
+dialog#movement .sectionHead button{width:40px;height:40px;padding:0;border-radius:14px;font-size:19px;color:#7b3450;background:linear-gradient(145deg,#fff,#f2e4eb);box-shadow:inset 0 1px #fff,0 5px 12px #5c29400f}
+dialog#movement .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+dialog#movement .grid label{min-width:0;padding:12px;border:1px solid #ead6e0;border-radius:17px;background:linear-gradient(145deg,#fff,#f8eef3);box-shadow:inset 0 1px #fff,0 7px 17px #5b243d0c;color:#674457;font-size:12px;font-weight:800}
+dialog#movement .grid input,dialog#movement .grid select{margin-top:3px;min-height:45px;border:1px solid #e4d1db;border-radius:12px;background:linear-gradient(#fff,#fcf8fa)!important;box-shadow:inset 0 1px 3px #55233a08;color:#382b34!important;font-size:15px;font-weight:600}
+dialog#movement #moveMemoField,dialog#movement #parcelField{grid-column:1/-1}
+dialog#movement .notice{border:1px solid #f0d7b0;border-radius:14px}
+dialog#movement .dialogFoot{position:static;margin:18px -2px -2px;padding:14px 0 0;border-top:1px solid #ead8e1;background:transparent;display:grid;grid-template-columns:1fr 1.35fr;gap:10px}
+dialog#movement .dialogFoot button{min-height:48px;border-radius:15px}
+dialog#movement .dialogFoot .primary{background:linear-gradient(145deg,#b94b70,#7b1e3d);border:1px solid #76203d;box-shadow:inset 0 1px #ffffff75,0 8px 18px #86254430}
+
+/* Compra: painel, previsão e histórico como cards de vidro aveludado */
+dialog#editor .account-panel{
+  padding:16px!important;border:1px solid #e7d1dc!important;border-radius:23px!important;
+  background:radial-gradient(ellipse at 95% 0,#f6e2eb 0,transparent 46%),linear-gradient(145deg,#fff,#faf1f6)!important;
+  box-shadow:inset 0 1px #fff,0 14px 30px #5b243d12!important;min-width:0!important;overflow:hidden!important;
+}
+dialog#editor .account-panel>legend{padding:0 10px;font-size:18px;font-weight:850;color:#762441;letter-spacing:-.025em}
+dialog#editor .account-top{
+  padding:16px!important;border:1px solid #e8cbd8!important;border-radius:20px!important;
+  background:radial-gradient(ellipse at 90% 0,#f1d5e2 0,transparent 62%),linear-gradient(145deg,#fff,#f7eaf1)!important;
+  box-shadow:inset 0 1px #fff,0 9px 22px #6c2b4714!important;
+}
+dialog#editor .account-top small{font-size:11px;font-weight:850;letter-spacing:.07em;color:#896477}
+dialog#editor .balance-value{display:block;margin-top:3px;color:#792441;font-size:clamp(25px,6vw,34px);font-weight:850;letter-spacing:-.045em;font-variant-numeric:tabular-nums}
+dialog#editor .account-actions button{min-height:46px;border-radius:15px;font-weight:800;box-shadow:inset 0 1px #fff,0 5px 13px #62253f12}
+dialog#editor .account-actions button.primary{background:linear-gradient(145deg,#b94b70,#7b1e3d);box-shadow:inset 0 1px #ffffff75,0 7px 16px #86254428}
+dialog#editor .account-panel .tableWrap{width:100%!important;max-width:100%!important;overflow:visible!important;margin:10px 0!important;border:0!important;border-radius:0!important}
+dialog#editor .account-panel .plan-table,dialog#editor .account-panel #ledger{display:block!important;width:100%!important;max-width:100%!important;table-layout:fixed!important;border-collapse:separate!important;border-spacing:0!important}
+dialog#editor .account-panel .plan-table thead,dialog#editor .account-panel #ledger thead{display:none!important}
+dialog#editor .account-panel .plan-table tbody,dialog#editor .account-panel #ledger tbody{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:11px!important;width:100%!important;min-width:0!important}
+dialog#editor .account-panel .plan-table tbody tr,dialog#editor .account-panel #ledger tbody tr{
+  display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px 12px!important;
+  width:100%!important;min-width:0!important;margin:0!important;padding:14px!important;
+  border:1px solid #e8d6df!important;border-radius:19px!important;
+  background:radial-gradient(ellipse at 100% 0,#f7eaf0 0,transparent 56%),linear-gradient(145deg,#fff,#faf3f7)!important;
+  box-shadow:inset 0 1px #fff,0 9px 20px #54253b10!important;
+}
+dialog#editor .account-panel .plan-table tbody td,dialog#editor .account-panel #ledger tbody td{
+  display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:center!important;
+  min-width:0!important;width:auto!important;padding:3px 2px!important;margin:0!important;border:0!important;
+  background:transparent!important;border-radius:0!important;white-space:normal!important;
+  overflow-wrap:anywhere!important;word-break:break-word!important;font-size:13px!important;line-height:1.35!important;
+}
+dialog#editor .account-panel .plan-table tbody td:before,dialog#editor .account-panel #ledger tbody td:before{
+  content:attr(data-label);display:block!important;margin-bottom:2px;color:#8a7180!important;
+  font-size:10px!important;font-weight:850!important;letter-spacing:.055em!important;text-transform:uppercase!important;line-height:1.2!important;
+}
+dialog#editor .account-panel .plan-table tbody td:nth-child(1):before{content:'Vencimento'}
+dialog#editor .account-panel .plan-table tbody td:nth-child(2):before{content:'Saldo'}
+dialog#editor .account-panel .plan-table tbody td:nth-child(3):before{content:'Situação'}
+dialog#editor .account-panel .plan-table tbody td:nth-child(4){grid-column:1/-1!important;align-items:stretch!important;padding-top:9px!important;border-top:1px solid #eee1e8!important}
+dialog#editor .account-panel .plan-table tbody td:nth-child(4):before{content:'Ação'}
+dialog#editor .account-panel .plan-table tbody td:nth-child(4) button{width:100%!important;min-height:43px;border-radius:14px;background:linear-gradient(145deg,#fff,#f4e9ef);box-shadow:inset 0 1px #fff,0 5px 12px #5b243d12}
+dialog#editor .account-panel #ledger tbody td:nth-child(1):before{content:'Data'}
+dialog#editor .account-panel #ledger tbody td:nth-child(2):before{content:'Descrição'}
+dialog#editor .account-panel #ledger tbody td:nth-child(3):before{content:'Débito'}
+dialog#editor .account-panel #ledger tbody td:nth-child(4):before{content:'Crédito'}
+dialog#editor .account-panel #ledger tbody td:nth-child(5):before{content:'D/C'}
+dialog#editor .account-panel #ledger tbody td:nth-child(6):before{content:'Saldo'}
+dialog#editor .account-panel #ledger tbody td:nth-child(7){grid-column:1/-1!important;align-items:stretch!important;padding-top:8px!important;border-top:1px solid #eee1e8!important}
+dialog#editor .account-panel #ledger tbody td:nth-child(7):before{content:'Ação'}
+dialog#editor .account-panel #ledger tbody td:nth-child(7) button{width:100%!important;min-height:42px;border-radius:13px}
+dialog#editor .account-panel #ledger tbody td:empty{display:none!important}
+dialog#editor .account-panel .plan-table tbody tr:has(td.empty),dialog#editor .account-panel #ledger tbody tr:has(td.empty){display:block!important}
+dialog#editor .account-panel .plan-table tbody td.empty,dialog#editor .account-panel #ledger tbody td.empty{display:block!important;grid-column:1/-1!important;text-align:center!important;padding:12px!important}
+dialog#editor .history-head{margin-top:17px!important;padding-top:16px!important;border-top:1px solid #eadde5!important;min-width:0!important}
+dialog#editor .history-head h3{font-size:19px;font-weight:850;color:#762441}
+dialog#editor #ledgerSummary{font-size:11px;line-height:1.5;color:#806879;overflow-wrap:anywhere}
+dialog#editor .plan-note{padding:2px 4px;font-size:12px;color:#806879}
+@media(max-width:660px){
+ dialog#movement{width:calc(100vw - 20px);max-width:calc(100vw - 20px);max-height:90dvh;padding:16px;border-radius:23px}
+ dialog#movement .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ dialog#movement .grid label{padding:10px;border-radius:14px;font-size:11px}
+ dialog#movement .grid input,dialog#movement .grid select{font-size:14px;padding:9px 8px}
+ dialog#movement .dialogFoot{grid-template-columns:1fr 1.25fr}
+ dialog#editor .account-panel{padding:12px!important}
+ dialog#editor .account-top{padding:13px!important}
+}
+@media(max-width:370px){dialog#movement .grid{grid-template-columns:1fr}dialog#movement #moveMemoField,dialog#movement #parcelField{grid-column:1}}
+
 </style>
 </head>
 <body>
