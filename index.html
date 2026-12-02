@@ -804,7 +804,7 @@ dialog#movement #movePayField,#financeEditDialog #financeEditPayField{grid-colum
 .hero:has(.fsel.open),.card:has(.fsel.open),.home-links a:has(.fsel.open){position:relative;z-index:90}
 .fsel-opt .chk{display:inline-flex;opacity:0}.fsel-opt[aria-selected=true] .chk{opacity:1}
 .fsel-opt .chk svg{width:18px!important;height:18px!important;stroke:currentColor;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
-#archivedCard{margin-top:16px}
+#archivedCard{margin-top:16px}#archivedTable tr[data-open-client]{cursor:pointer}#archivedTable tr[data-open-client]:hover td{background:#fbf3f7}
 </style>
 </head>
 <body>
@@ -838,7 +838,7 @@ dialog#movement #movePayField,#financeEditDialog #financeEditPayField{grid-colum
 <div id="metrics" class="metrics" aria-label="Filtrar por situação"></div>
 <section class="card"><div class="sectionHead"><div><h2>Cadastros</h2><small id="results"></small></div><div class="tools"><input id="search" type="search" placeholder="Nome, CPF ou telefone" aria-label="Buscar cliente"><button id="report">Emitir relatório</button></div></div>
 <div class="tableWrap"><table><thead><tr><th>Cliente</th><th>Situação</th><th>Próx. vencimento</th><th>Próx. parcela</th><th>Saldo total em aberto</th><th>Ação</th></tr></thead><tbody id="clients"></tbody></table></div></section>
-<section class="card" id="archivedCard" hidden><div class="sectionHead"><div><h2>Cadastros apagados</h2><small>Clientes removidos da lista continuam guardados. Restaure para voltar com ficha, parcelas e histórico.</small></div></div><div class="tableWrap" id="archivedTable"></div></section>
+<section class="card" id="archivedCard" hidden><div class="sectionHead"><div><h2>Clientes cadastrados</h2><small>Clientes sem venda no momento. Toque no nome para abrir o cadastro e lançar uma nova venda.</small></div></div><div class="tableWrap" id="archivedTable"></div></section>
 </section>
 <section id="financeiro" hidden aria-labelledby="financeTitle">
   <div class="hero"><div><h1 id="financeTitle">Financeiro</h1><p id="financeRange"></p></div>
@@ -998,7 +998,7 @@ const rxKey = (row,col) => 'rx_'+row+'_'+col;
 function rxTable(values) {
   return '<div class="tableWrap"><table class="rx"><thead><tr><th>Visão / olho</th>'+rxCols.map(([col])=>'<th>'+col+'</th>').join('')+'</tr></thead><tbody>'+rxRows.map(([row,r])=>'<tr><th>'+row+'</th>'+rxCols.map(([col,c])=>'<td>'+(values ? esc(values[rxKey(r,c)]) : '<input maxlength="24" name="'+rxKey(r,c)+'" aria-label="'+row+' — '+col+'">')+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
 }
-$('fields').innerHTML = groups.map(([title,fields])=>'<fieldset><legend>'+title+'</legend><div class="grid">'+fields.map(([key,label,required])=>key==='payment'?'<label class="wide">'+label+'<select name="payment" required><option value="">Selecione a forma de pagamento</option><option value="Dinheiro">Dinheiro</option><option value="Pix">Pix</option><optgroup label="Cartão"><option value="Cartão de crédito">Cartão de crédito</option><option value="Cartão de débito">Cartão de débito</option></optgroup></select></label>':'<label'+(required?' class="wide"':'')+'>'+label+'<input name="'+key+'" maxlength="200" '+(required?'required ':'')+(['phone','guarantorPhone'].includes(key)?'type="tel" ':(key==='sale'||key==='downPayment')?'inputmode="decimal" ':key==='saleDate'?'type="date" ':'')+'></label>').join('')+'</div>'+(title==='Receita óptica'?rxTable(): '')+'</fieldset>').join('');
+$('fields').innerHTML = groups.map(([title,fields])=>'<fieldset><legend>'+title+'</legend><div class="grid">'+fields.map(([key,label,required])=>key==='payment'?'<label class="wide">'+label+'<select name="payment"><option value="">Selecione a forma de pagamento</option><option value="Dinheiro">Dinheiro</option><option value="Pix">Pix</option><optgroup label="Cartão"><option value="Cartão de crédito">Cartão de crédito</option><option value="Cartão de débito">Cartão de débito</option></optgroup></select></label>':'<label'+(required?' class="wide"':'')+'>'+label+'<input name="'+key+'" maxlength="200" '+(required?'required ':'')+(['phone','guarantorPhone'].includes(key)?'type="tel" ':(key==='sale'||key==='downPayment')?'inputmode="decimal" ':key==='saleDate'?'type="date" ':'')+'></label>').join('')+'</div>'+(title==='Receita óptica'?rxTable(): '')+'</fieldset>').join('');
 const id = () => globalThis.crypto?.randomUUID?.() ?? Date.now()+'-'+Math.random().toString(36).slice(2);
 function planList(entries) {
   const debits = entries.filter(item=>item.type==='debit').map(item=>({...item})).sort((a,b)=>a.date.localeCompare(b.date));
@@ -1082,17 +1082,50 @@ async function archiveRecord(record,question,feedback){
     say('Não foi possível apagar. Erro: '+(error?.code||error?.message||'desconhecido'));
   }finally{archiving=false;}
 }
+const saleFieldKeys=['sale','downPayment','saleDate','payment','warranty','lensWarranty','lens','signature'];
+let clearingSale=false;
+async function clearSale(record,feedback){
+  const out=$(feedback);
+  const say=(text,scroll)=>{out.textContent=text;if(scroll)out.scrollIntoView?.({block:'center'});};
+  if(!record){say('Cadastro não encontrado. Atualize a página.',true);return;}
+  if(!currentUser||!db){say('Entre com sua conta Google para apagar.',true);return;}
+  if(!ready){say('Sem confirmação do servidor. Reconecte e tente novamente.',true);return;}
+  if(clearingSale||archiving||saving||expenseSaving){say('Aguarde a operação em andamento terminar e tente novamente.',true);return;}
+  const name=record.data.name||'este cliente';
+  if(!(await askConfirm('Apagar a venda de '+name+'? A venda, as parcelas e os recebimentos saem do financeiro e dos relatórios. O cadastro do cliente continua normal para novas vendas.'))) return;
+  if(clearingSale) return;
+  clearingSale=true;
+  try{
+    const ref=api.doc(db,'users',currentUser.uid,'clients',record.id);
+    await api.runTransaction(db,async transaction=>{
+      const snap=await transaction.get(ref);
+      if(!snap.exists()) return;
+      const current=snap.data();
+      const data={...((current.data&&typeof current.data==='object')?current.data:{})};
+      for(const key of saleFieldKeys) delete data[key];
+      transaction.set(ref,{data,entries:[],revision:(Number(current.revision)||0)+1,updatedAt:api.serverTimestamp()});
+    });
+    setTimeout(()=>say('Venda apagada. O cadastro de '+name+' continua na lista de clientes.'),350);
+  }catch(error){
+    console.error('Erro ao apagar venda:',error);
+    say('Não foi possível apagar a venda. Erro: '+(error?.code||error?.message||'desconhecido'),true);
+  }finally{clearingSale=false;}
+}
 const statusPill = status => '<span class="pill '+status+'">'+labels[status]+'</span>';
 const searchKey = value => String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+const hasSale = record => centsFrom(record.data.sale||'')>0 || record.entries.length>0;
+function clientsWithoutSale() {
+  return records.filter(record=>!hasSale(record)).sort((a,b)=>String(a.data.name||'').localeCompare(String(b.data.name||''),'pt-BR'));
+}
 function sorted() {
-  return records.map(summary).sort((a,b)=>String(a.record.data.name||'').localeCompare(String(b.record.data.name||''),'pt-BR'));
+  return records.filter(hasSale).map(summary).sort((a,b)=>String(a.record.data.name||'').localeCompare(String(b.record.data.name||''),'pt-BR'));
 }
 function render() {
   const data = sorted();
   if(!$('inicio').hidden) renderHome();
   const counts = {all:data.length,'em-dia':0,vencendo:0,vencidos:0};
   data.forEach(x=>counts[x.status]++);
-  $('metrics').innerHTML = order.map(key=>'<button class="metric '+key+'" data-filter="'+key+'" aria-pressed="'+(filter===key)+'"><span class="dot"></span>'+labels[key]+'<b>'+counts[key]+'</b><small>'+(key==='vencendo'?'Hoje até 7 dias':key==='vencidos'?'Parcela em atraso':key==='em-dia'?'Sem vencimento próximo':'Clientes cadastrados')+'</small></button>').join('');
+  $('metrics').innerHTML = order.map(key=>'<button class="metric '+key+'" data-filter="'+key+'" aria-pressed="'+(filter===key)+'"><span class="dot"></span>'+labels[key]+'<b>'+counts[key]+'</b><small>'+(key==='vencendo'?'Hoje até 7 dias':key==='vencidos'?'Parcela em atraso':key==='em-dia'?'Sem vencimento próximo':'Clientes com venda')+'</small></button>').join('');
   const term = searchKey($('search').value);
   const digits = term.replace(/\D/g,'');
   const shown = data.filter(({record,status})=>{
@@ -1103,7 +1136,7 @@ function render() {
   $('results').textContent = ready ? shown.length+' de '+data.length+' clientes' : 'Carregando cadastros…';
   $('newClient').disabled = $('report').disabled = !ready;
   renderArchived();
-  $('clients').innerHTML = shown.map(({record,status,next,nextDue,total})=>'<tr><td><strong>'+esc(record.data.name)+'</strong><small>'+esc(record.data.phone || record.data.cpf || '')+'</small></td><td>'+statusPill(status)+'</td><td>'+dateLabel(next)+'</td><td class="mono noWrap">'+(nextDue===undefined?'—':brl(nextDue))+'</td><td class="mono noWrap">'+brl(total)+'</td><td><div class="row-actions"><button data-open="'+esc(record.id)+'">Editar cadastro</button>'+trashButton('archive-client',record.id,'Apagar cadastro')+'</div></td></tr>').join('') || '<tr><td colspan="6" class="empty">'+(ready?'Nenhum cliente nesta seleção.':'Aguardando conexão com o Firestore.')+'</td></tr>';
+  $('clients').innerHTML = shown.map(({record,status,next,nextDue,total})=>'<tr><td><strong>'+esc(record.data.name)+'</strong><small>'+esc(record.data.phone || record.data.cpf || '')+'</small></td><td>'+statusPill(status)+'</td><td>'+dateLabel(next)+'</td><td class="mono noWrap">'+(nextDue===undefined?'—':brl(nextDue))+'</td><td class="mono noWrap">'+brl(total)+'</td><td><div class="row-actions"><button data-open="'+esc(record.id)+'">Editar cadastro</button>'+trashButton('clear-sale',record.id,'Apagar venda')+'</div></td></tr>').join('') || '<tr><td colspan="6" class="empty">'+(ready?'Nenhum cliente nesta seleção.':'Aguardando conexão com o Firestore.')+'</td></tr>';
 }
 function setMode(next,user) {
   mode=next; ready=false; records=[]; expenses=[]; birthdays=[]; sales=[]; archivedClients=[]; resetExpenseEditor(); resetSaleEditor(); $('expenseError').textContent=''; $('financeMonth').replaceChildren(); $('expenseMonth').replaceChildren(); filter='all'; $('search').value=''; $('paper').replaceChildren();
@@ -1122,10 +1155,9 @@ function setMode(next,user) {
 $('metrics').onclick=event=>{const button=event.target.closest('[data-filter]'); if(button){filter=button.dataset.filter;render();$('metrics').querySelector('[aria-pressed=true]').focus();}};
 $('search').oninput=render;
 $('clients').onclick=event=>{
-  const archive=event.target.closest('[data-archive-client]');
-  if(archive){
-    const target=records.find(item=>item.id===archive.dataset.archiveClient);
-    archiveRecord(target,'Apagar o cadastro de '+(target?.data.name||'este cliente')+'? As parcelas e os recebimentos vinculados sairão dos relatórios. O cadastro continua guardado e pode ser restaurado em Cadastros apagados.','notice');
+  const clear=event.target.closest('[data-clear-sale]');
+  if(clear){
+    clearSale(records.find(item=>item.id===clear.dataset.clearSale),'notice');
     return;
   }
   const button=event.target.closest('[data-open]');
@@ -1139,6 +1171,7 @@ function openEditor(record) {
   $('clientForm').reset();
   for(const field of $('clientForm').elements) if(field.name) field.value=draft.data[field.name]??'';
   $('editorTitle').textContent=record?'Ficha de '+record.data.name:'Novo cliente';
+  if(!hasSale(draft) && !draft.data.saleDate) $('clientForm').elements.namedItem('saleDate').value=isoToday();
   $('editorError').textContent='';
   renderLedger(); $('editor').showModal();
 }
@@ -1410,8 +1443,9 @@ $('clientForm').onsubmit=async event=>{
   if(!ready || saving) return;
   if(syncDown(false)===false) return;
   const data=formData();
-  if(!data.name || !['Dinheiro','Pix','Cartão de crédito','Cartão de débito'].includes(data.payment) || (data.sale && (!Number.isSafeInteger(centsFrom(data.sale)) || centsFrom(data.sale)>999999999))){
-    $('editorError').textContent='Preencha o nome, selecione a forma de pagamento e, se informado, use um valor de venda válido.'; return;
+  const payOk=['Dinheiro','Pix','Cartão de crédito','Cartão de débito'].includes(data.payment);
+  if(!data.name || (data.sale && !payOk) || (data.payment && !payOk) || (data.sale && (!Number.isSafeInteger(centsFrom(data.sale)) || centsFrom(data.sale)>999999999))){
+    $('editorError').textContent='Preencha o nome. Para lançar uma venda, informe um valor válido e selecione a forma de pagamento.'; return;
   }
   const originalRevision=draft.revision;
   const edit={...draft,data,revision:originalRevision+1};
@@ -1641,13 +1675,15 @@ function renderFinance(){
     '<article class="metric finance-stat '+(key==='received'?'cash-stat':'')+'"><span>'+label+'</span><b>'+
     brl(totals[key])+'</b>'+'</article>').join('');
   const headers='<thead><tr><th>Data</th><th>Tipo</th><th>Descrição</th><th>Pagamento</th><th>Valor</th><th>Ação</th></tr></thead>';
-  const items=rows.map(row=>'<tr><td>'+dateLabel(row.date)+'</td><td>'+row.label+'</td><td>'+esc(row.memo)+'</td><td>'+esc(row.payment||'—')+'</td><td class="noWrap mono">'+brl(row.amount)+'</td><td>'+(row.kind==='direct'?'<small>Editar na aba Vendas</small>':'<button type="button" class="finance-edit" data-finance-edit="'+esc(row.recordId)+'" data-kind="'+row.kind+'" data-entry="'+esc(row.entryId||'')+'">Editar</button>')+'</td></tr>').join('');
+  const items=rows.map(row=>'<tr><td>'+dateLabel(row.date)+'</td><td>'+row.label+'</td><td>'+esc(row.memo)+'</td><td>'+esc(row.payment||'—')+'</td><td class="noWrap mono">'+brl(row.amount)+'</td><td>'+(row.kind==='direct'?'<small>Editar na aba Vendas</small>':'<div class="row-actions"><button type="button" class="finance-edit" data-finance-edit="'+esc(row.recordId)+'" data-kind="'+row.kind+'" data-entry="'+esc(row.entryId||'')+'">Editar</button>'+(row.kind==='sale'?trashButton('clear-sale',row.recordId,'Apagar venda'):'')+'</div>')+'</td></tr>').join('');
   $('financeTable').innerHTML=(totals.undated?'<p><small>'+totals.undated+' venda(s) sem data. Complete a data na ficha para incluí-las no mês correto.</small></p>':'')+
     '<div class="tableWrap"><table>'+headers+'<tbody>'+(items||'<tr><td colspan="6" class="empty">Nenhuma movimentação neste mês.</td></tr>')+'</tbody></table></div>';
   $('printFinance').disabled=!ready;
  }
 let financeEditTarget=null;
 $('financeTable').onclick=event=>{
+  const clear=event.target.closest('[data-clear-sale]');
+  if(clear){clearSale(records.find(item=>item.id===clear.dataset.clearSale),'notice');return;}
   const button=event.target.closest('[data-finance-edit]');
   if(!button||!ready||saving||expenseSaving)return;
   const record=records.find(item=>item.id===button.dataset.financeEdit);
@@ -1997,29 +2033,19 @@ $('birthdayList').onclick=async event=>{
 function renderArchived(){
   const card=$('archivedCard');
   if(!card) return;
-  const list=archivedClients.slice().sort((a,b)=>String(a.data.name).localeCompare(String(b.data.name),'pt-BR'));
+  const term=searchKey($('search').value), digits=term.replace(/\D/g,'');
+  const list=clientsWithoutSale().filter(r=>{
+    const d=r.data;
+    return !term || searchKey(d.name).includes(term) || (digits && [d.cpf,d.phone].some(x=>String(x||'').replace(/\D/g,'').includes(digits)));
+  });
   card.hidden=!list.length;
-  $('archivedTable').innerHTML=list.length?'<table><thead><tr><th>Cliente</th><th>Fone</th><th>Ação</th></tr></thead><tbody>'+list.map(r=>'<tr><td><strong>'+esc(r.data.name)+'</strong></td><td>'+esc(r.data.phone||r.data.cpf||'—')+'</td><td><button type="button" data-restore-client="'+esc(r.id)+'">Restaurar cadastro</button></td></tr>').join('')+'</tbody></table>':'';
+  $('archivedTable').innerHTML=list.length?'<table><thead><tr><th>Cliente</th><th>Fone</th><th>Ação</th></tr></thead><tbody>'+list.map(r=>'<tr data-open-client="'+esc(r.id)+'"><td><strong>'+esc(r.data.name)+'</strong></td><td>'+esc(r.data.phone||'—')+'</td><td><button type="button" data-open-client="'+esc(r.id)+'">Abrir cadastro</button></td></tr>').join('')+'</tbody></table>':'';
 }
-$('archivedTable').onclick=async event=>{
-  const button=event.target.closest('[data-restore-client]');
-  if(!button) return;
-  const record=archivedClients.find(r=>r.id===button.dataset.restoreClient);
-  if(!record||!ready||!currentUser||archiving||saving) return;
-  archiving=true; button.disabled=true;
-  try{
-    const ref=api.doc(db,'users',currentUser.uid,'clients',record.id);
-    await api.runTransaction(db,async transaction=>{
-      const snap=await transaction.get(ref);
-      if(!snap.exists()) return;
-      transaction.update(ref,{'data.archived':false,revision:(Number(snap.data().revision)||0)+1,updatedAt:api.serverTimestamp()});
-    });
-    $('notice').textContent='Cadastro restaurado.';
-  }catch(error){
-    console.error('Erro ao restaurar cadastro:',error);
-    $('notice').textContent='Não foi possível restaurar. Erro: '+(error?.code||error?.message||'desconhecido');
-    button.disabled=false;
-  }finally{archiving=false;}
+$('archivedTable').onclick=event=>{
+  const row=event.target.closest('[data-open-client]');
+  if(!row) return;
+  const record=records.find(r=>r.id===row.dataset.openClient);
+  if(record) openEditor(record);
 };
 
 const paymentList=['Dinheiro','Pix','Cartão de crédito','Cartão de débito'];
