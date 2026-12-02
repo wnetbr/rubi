@@ -804,7 +804,7 @@ dialog#movement #movePayField,#financeEditDialog #financeEditPayField{grid-colum
 .hero:has(.fsel.open),.card:has(.fsel.open),.home-links a:has(.fsel.open){position:relative;z-index:90}
 .fsel-opt .chk{display:inline-flex;opacity:0}.fsel-opt[aria-selected=true] .chk{opacity:1}
 .fsel-opt .chk svg{width:18px!important;height:18px!important;stroke:currentColor;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
-#archivedCard{margin-top:16px}#archivedTable tr[data-open-client]{cursor:pointer}#archivedTable tr[data-open-client]:hover td{background:#fbf3f7}
+#archivedCard{margin-top:16px}.finance-stat[data-fstat]{cursor:pointer}#financeListBody tr[data-open-record]{cursor:pointer}#financeListBody tr[data-open-record]:hover td{background:#fbf3f7}#archivedTable tr[data-open-client]{cursor:pointer}#archivedTable tr[data-open-client]:hover td{background:#fbf3f7}
 </style>
 </head>
 <body>
@@ -900,6 +900,7 @@ dialog#movement #movePayField,#financeEditDialog #financeEditPayField{grid-colum
 <div class="notice" id="editorError" role="alert"></div><div class="dialogFoot"><button type="button" id="printFicha">Imprimir ficha</button><button type="button" data-close="editor">Fechar</button><button class="primary" id="save">Salvar cadastro</button></div></form></dialog>
 <dialog id="movement" aria-labelledby="movementTitle"><form id="moveForm"><div class="sectionHead"><h2 id="movementTitle"></h2><button type="button" data-close="movement" aria-label="Fechar lançamento">✕</button></div><div class="grid"><label><span id="moveDateLabel">Primeiro vencimento</span><input name="date" type="date" required></label><label id="moveAmountField">Valor pago (R$)<input name="amount" inputmode="decimal" placeholder="0,00" required></label><label id="moveMemoField">Histórico<input name="memo" maxlength="160" required></label><label id="movePayField">Forma de pagamento<select name="payment"><option value="">Selecione</option><option value="Dinheiro">Dinheiro</option><option value="Pix">Pix</option><option value="Cartão de crédito">Cartão de crédito</option><option value="Cartão de débito">Cartão de débito</option></select></label><label id="parcelField" class="wide">Parcela vinculada<select name="parcel"></select></label></div><div class="notice" id="moveError" role="alert"></div><div class="dialogFoot"><button type="button" data-close="movement">Cancelar</button><button class="primary">Confirmar lançamento</button></div></form></dialog>
 <dialog id="financeEditDialog" aria-labelledby="financeEditTitle"><form id="financeEditForm"><div class="sectionHead"><h2 id="financeEditTitle">Editar movimentação</h2><button type="button" data-close="financeEditDialog" aria-label="Fechar edição">✕</button></div><div class="grid"><label>Data<input name="date" type="date" required></label><label>Valor (R$)<input name="amount" inputmode="decimal" required></label><label class="wide" id="financeEditMemoField">Descrição<input name="memo" maxlength="160"></label><label id="financeEditPayField">Forma de pagamento<select name="payment"><option value="">Selecione</option><option value="Dinheiro">Dinheiro</option><option value="Pix">Pix</option><option value="Cartão de crédito">Cartão de crédito</option><option value="Cartão de débito">Cartão de débito</option></select></label></div><p class="notice" id="financeEditHint"></p><div class="notice" id="financeEditError" role="alert"></div><div class="dialogFoot"><button type="button" data-close="financeEditDialog">Cancelar</button><button class="primary" id="saveFinanceEdit">Salvar alterações</button></div></form></dialog>
+<dialog id="financeListDialog" aria-labelledby="financeListTitle"><div class="sectionHead"><h2 id="financeListTitle"></h2><button type="button" data-close="financeListDialog" aria-label="Fechar">✕</button></div><p id="financeListNote"></p><div class="tableWrap" id="financeListBody"></div><div class="dialogFoot"><button type="button" data-close="financeListDialog">Fechar</button></div></dialog>
 <dialog id="calcDialog" aria-labelledby="calcTitle"><form id="calcForm" autocomplete="off">
 <div class="sectionHead"><h2 id="calcTitle">Calculadora de parcelas</h2><button type="button" data-close="calcDialog" aria-label="Fechar">✕</button></div>
 <p class="calc-target">Saldo a parcelar: <strong id="calcTarget">—</strong> <small>(venda − entrada)</small></p>
@@ -1140,7 +1141,7 @@ function render() {
 }
 function setMode(next,user) {
   mode=next; ready=false; records=[]; expenses=[]; birthdays=[]; sales=[]; archivedClients=[]; resetExpenseEditor(); resetSaleEditor(); $('expenseError').textContent=''; $('financeMonth').replaceChildren(); $('expenseMonth').replaceChildren(); filter='all'; $('search').value=''; $('paper').replaceChildren();
-  for(const name of ['movement','editor','reportDialog','dueDialog','financeEditDialog','calcDialog']) if($(name).open) $(name).close();
+  for(const name of ['movement','editor','reportDialog','dueDialog','financeEditDialog','financeListDialog','calcDialog']) if($(name).open) $(name).close();
   $('gate').hidden=Boolean(next); $('workspace').hidden=$('account').hidden=!next;
   const photo=$('avatarPhoto');
   photo.hidden=true;
@@ -1620,36 +1621,50 @@ function monthLabel(month) {
 function financeData(month) {
   const belongs = date => validDate(date) && date.startsWith(month+'-');
   const totals={sales:0,expected:0,open:0,received:0,undated:0};
+  const lists={sales:[],expected:[],open:[],received:[]};
   const rows=[];
   for(const record of records) {
     const sale = centsFrom(record.data.sale || '');
+    const soldNow = sale>0 && belongs(record.data.saleDate);
     if(sale>0){
-      if(belongs(record.data.saleDate)){
+      if(soldNow){
         totals.sales+=sale;
         rows.push({date:record.data.saleDate,label:'Venda',memo:record.data.name,payment:record.data.payment||'',amount:sale,recordId:record.id,kind:'sale'});
+        lists.sales.push({record,amount:sale,detail:dateLabel(record.data.saleDate)+(record.data.payment?' · '+record.data.payment:'')});
       }else if(!validDate(record.data.saleDate)) totals.undated++;
     }
-    // Previsto = valor das parcelas que vencem no mês; "ainda a receber" = o que falta pagar dessas parcelas.
+    // Previsto = parcelas que vencem no mês + parcelas das vendas feitas no mês (mesmo antes de vencer).
     const plan=planList(record.entries);
     const down=record.entries.filter(i=>i.down).reduce((n,i)=>n+i.amount,0);
     if(plan.length===1 && Number.isSafeInteger(sale) && sale-down>0){
       const paid=record.entries.filter(i=>i.type==='credit'&&!i.down).reduce((n,i)=>n+i.amount,0);
       plan[0].amount=sale-down; plan[0].due=Math.max(plan[0].amount-paid,0);
     }
-    for(const item of plan){ if(belongs(item.date)){ totals.expected+=item.amount; totals.open+=item.due; } }
+    const mine=plan.filter(item=>soldNow||belongs(item.date));
+    if(mine.length){
+      const exp=mine.reduce((n,i)=>n+i.amount,0), open=mine.reduce((n,i)=>n+i.due,0);
+      totals.expected+=exp; totals.open+=open;
+      lists.expected.push({record,amount:exp,detail:mine.map(i=>dateLabel(i.date)+' '+brl(i.amount)).join(' · ')});
+      const pend=mine.filter(i=>i.due>0);
+      if(pend.length) lists.open.push({record,amount:open,detail:pend.map(i=>dateLabel(i.date)+' '+brl(i.due)).join(' · ')});
+    }
+    let paidNow=0; const paidItems=[];
     for(const entry of record.entries) {
       if(!belongs(entry.date) || entry.type!=='credit') continue;
-      totals.received+=entry.amount;
+      totals.received+=entry.amount; paidNow+=entry.amount; paidItems.push(dateLabel(entry.date)+' '+brl(entry.amount));
       rows.push({date:entry.date,label:'Recebimento',memo:record.data.name+' · '+entry.memo,payment:entry.payment||record.data.payment||'',amount:entry.amount,recordId:record.id,entryId:entry.id,kind:'credit'});
     }
+    if(paidNow) lists.received.push({record,amount:paidNow,detail:paidItems.join(' · ')});
   }
   for(const s of sales) {
     if(!belongs(s.data.date)) continue;
     totals.sales+=s.data.amount; totals.received+=s.data.amount;
     rows.push({date:s.data.date,label:'Venda de produto',memo:s.data.product,payment:s.data.payment||'',amount:s.data.amount,recordId:s.id,kind:'direct'});
+    const direct={record:null,name:s.data.product,amount:s.data.amount,detail:'Venda de produto · '+dateLabel(s.data.date)};
+    lists.sales.push(direct); lists.received.push(direct);
   }
   rows.sort((a,b)=>b.date.localeCompare(a.date));
-  return {totals, rows};
+  return {totals, rows, lists};
 }
 const financeLabels = [
   ['sales','Vendas registradas'],['expected','Previsto pelas parcelas'],
@@ -1672,7 +1687,7 @@ function renderFinance(){
   const period=month<now?'Mês encerrado':month===now?'Mês em andamento':'Mês futuro';
   $('financeRange').textContent=period+' · '+dateLabel(first)+' a '+dateLabel(last);
   $('financeTotals').innerHTML=financeLabels.map(([key,label])=>
-    '<article class="metric finance-stat '+(key==='received'?'cash-stat':'')+'"><span>'+label+'</span><b>'+
+    '<article class="metric finance-stat '+(key==='received'?'cash-stat':'')+'" role="button" tabindex="0" data-fstat="'+key+'" title="Ver clientes"><span>'+label+'</span><b>'+
     brl(totals[key])+'</b>'+'</article>').join('');
   const headers='<thead><tr><th>Data</th><th>Tipo</th><th>Descrição</th><th>Pagamento</th><th>Valor</th><th>Ação</th></tr></thead>';
   const items=rows.map(row=>'<tr><td>'+dateLabel(row.date)+'</td><td>'+row.label+'</td><td>'+esc(row.memo)+'</td><td>'+esc(row.payment||'—')+'</td><td class="noWrap mono">'+brl(row.amount)+'</td><td>'+(row.kind==='direct'?'<small>Editar na aba Vendas</small>':'<div class="row-actions"><button type="button" class="finance-edit" data-finance-edit="'+esc(row.recordId)+'" data-kind="'+row.kind+'" data-entry="'+esc(row.entryId||'')+'">Editar</button>'+(row.kind==='sale'?trashButton('clear-sale',row.recordId,'Apagar venda'):'')+'</div>')+'</td></tr>').join('');
@@ -1680,6 +1695,43 @@ function renderFinance(){
     '<div class="tableWrap"><table>'+headers+'<tbody>'+(items||'<tr><td colspan="6" class="empty">Nenhuma movimentação neste mês.</td></tr>')+'</tbody></table></div>';
   $('printFinance').disabled=!ready;
  }
+const financeListInfo={
+  sales:['Vendas registradas','Clientes com venda neste mês.'],
+  expected:['Previsto pelas parcelas','Parcelas que vencem neste mês e parcelas das vendas feitas neste mês, mesmo antes de vencer.'],
+  open:['Ainda a receber das parcelas','Clientes com parcelas que ainda faltam receber.'],
+  received:['Total recebido','Clientes que pagaram para chegar a este valor.']
+};
+function openFinanceList(key){
+  const month=$('financeMonth').value;
+  if(!month||!financeListInfo[key]) return;
+  const list=(financeData(month).lists[key]||[]).slice();
+  const nameOf=item=>item.record?item.record.data.name:item.name;
+  list.sort((a,b)=>String(nameOf(a)||'').localeCompare(String(nameOf(b)||''),'pt-BR'));
+  const [title,note]=financeListInfo[key];
+  $('financeListTitle').textContent=title+' · '+monthLabel(month);
+  $('financeListNote').textContent=note+' Total: '+brl(list.reduce((n,item)=>n+item.amount,0))+'.';
+  const head='<thead><tr><th>Cliente</th><th>Detalhes</th><th>Valor</th><th>Ação</th></tr></thead>';
+  const items=list.map(item=>'<tr'+(item.record?' data-open-record="'+esc(item.record.id)+'"':'')+'><td><strong>'+esc(nameOf(item))+'</strong></td><td>'+esc(item.detail||'—')+'</td><td class="mono noWrap">'+brl(item.amount)+'</td><td>'+(item.record?'<button type="button" data-open-record="'+esc(item.record.id)+'">Abrir cadastro</button>':'<small>Sem cadastro</small>')+'</td></tr>').join('');
+  $('financeListBody').innerHTML='<table>'+head+'<tbody>'+(items||'<tr><td colspan="4" class="empty">Nenhum cliente nesta lista.</td></tr>')+'</tbody></table>';
+  $('financeListDialog').showModal();
+}
+$('financeTotals').onclick=event=>{
+  const card=event.target.closest('[data-fstat]');
+  if(card) openFinanceList(card.dataset.fstat);
+};
+$('financeTotals').onkeydown=event=>{
+  if(event.key!=='Enter'&&event.key!==' ') return;
+  const card=event.target.closest('[data-fstat]');
+  if(card){event.preventDefault();openFinanceList(card.dataset.fstat);}
+};
+$('financeListBody').onclick=event=>{
+  const row=event.target.closest('[data-open-record]');
+  if(!row) return;
+  const record=records.find(item=>item.id===row.dataset.openRecord);
+  if(!record) return;
+  $('financeListDialog').close();
+  openEditor(record);
+};
 let financeEditTarget=null;
 $('financeTable').onclick=event=>{
   const clear=event.target.closest('[data-clear-sale]');
