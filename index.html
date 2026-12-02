@@ -801,6 +801,7 @@ dialog#movement #movePayField,#financeEditDialog #financeEditPayField{grid-colum
 .fsel-list .fsel-opt{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:46px;padding:11px 13px;border:1px solid transparent;border-radius:13px;background:transparent;color:#3d2c36;font-weight:650;text-align:left;box-shadow:none;transform:none;white-space:normal}
 .fsel-list .fsel-opt:hover:not(:disabled){background:linear-gradient(145deg,#fff,#f6e6ee);border-color:#ecd3df;transform:none;box-shadow:inset 0 1px #fff,0 4px 10px #5b243d10}
 .fsel-list .fsel-opt[aria-selected=true]{color:#fff;background:linear-gradient(145deg,#a94b6b,#76213f 85%);border-color:#72203d;box-shadow:inset 0 1px #ffffff55,0 6px 14px #76213f33}
+.hero:has(.fsel.open),.card:has(.fsel.open),.home-links a:has(.fsel.open){position:relative;z-index:90}
 .fsel-opt .chk{display:inline-flex;opacity:0}.fsel-opt[aria-selected=true] .chk{opacity:1}
 .fsel-opt .chk svg{width:18px!important;height:18px!important;stroke:currentColor;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 </style>
@@ -2213,10 +2214,14 @@ $('calcForm').onsubmit=event=>{
     btn.addEventListener('click',()=>{
       if(wrap.classList.contains('open')){ closeAll(); return; }
       closeAll(wrap);
-      wrap.classList.remove('up');
-      const rect=btn.getBoundingClientRect(), below=innerHeight-rect.bottom;
-      if(below<340 && rect.top>below) wrap.classList.add('up');
+      wrap.classList.remove('up'); list.style.maxHeight='';
       wrap.classList.add('open'); btn.setAttribute('aria-expanded','true');
+      const rect=btn.getBoundingClientRect(), bar=document.querySelector('.sidebar');
+      const limit=bar && getComputedStyle(bar).position==='fixed' ? bar.getBoundingClientRect().top : innerHeight;
+      const need=list.scrollHeight+16, spaceBelow=limit-rect.bottom-12, spaceAbove=rect.top-12;
+      const up=spaceBelow<need && spaceAbove>spaceBelow;
+      if(up) wrap.classList.add('up');
+      list.style.maxHeight=Math.max(120,Math.min(272,up?spaceAbove:spaceBelow))+'px';
     });
     list.addEventListener('click',event=>{
       const item=event.target.closest('.fsel-opt');
