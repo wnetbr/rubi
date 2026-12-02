@@ -1642,10 +1642,11 @@ function financeData(month) {
     }
     const mine=plan.filter(item=>soldNow||belongs(item.date));
     if(mine.length){
-      const exp=mine.reduce((n,i)=>n+i.amount,0), open=mine.reduce((n,i)=>n+i.due,0);
+      const dueNow=mine.filter(i=>belongs(i.date));
+      const exp=mine.reduce((n,i)=>n+i.amount,0), open=dueNow.reduce((n,i)=>n+i.due,0);
       totals.expected+=exp; totals.open+=open;
       lists.expected.push({record,amount:exp,detail:mine.map(i=>dateLabel(i.date)+' '+brl(i.amount)).join(' · ')});
-      const pend=mine.filter(i=>i.due>0);
+      const pend=dueNow.filter(i=>i.due>0);
       if(pend.length) lists.open.push({record,amount:open,detail:pend.map(i=>dateLabel(i.date)+' '+brl(i.due)).join(' · ')});
     }
     let paidNow=0; const paidItems=[];
