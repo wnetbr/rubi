@@ -804,7 +804,11 @@ dialog#movement #movePayField,#financeEditDialog #financeEditPayField{grid-colum
 .hero:has(.fsel.open),.card:has(.fsel.open),.home-links a:has(.fsel.open){position:relative;z-index:90}
 .fsel-opt .chk{display:inline-flex;opacity:0}.fsel-opt[aria-selected=true] .chk{opacity:1}
 .fsel-opt .chk svg{width:18px!important;height:18px!important;stroke:currentColor;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
-#archivedCard{margin-top:16px}.finance-stat[data-fstat]{cursor:pointer}#financeListBody tr[data-open-record]{cursor:pointer}#financeListBody tr[data-open-record]:hover td{background:#fbf3f7}#archivedTable tr[data-open-client]{cursor:pointer}#archivedTable tr[data-open-client]:hover td{background:#fbf3f7}
+#archivedCard{margin-top:16px}.finance-stat[data-fstat]{cursor:pointer}#financeListBody tr[data-open-record]{cursor:pointer}#financeListBody tr[data-open-record]:hover td{background:#fbf3f7}
+.finance-list-actions{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;min-width:132px}
+.finance-list-action{display:flex;align-items:center;justify-content:center;width:100%;min-height:42px;padding:9px 12px;text-align:center;white-space:nowrap}
+.finance-list-action.primary{color:#fff}
+#financeListBody td:last-child{vertical-align:middle}#archivedTable tr[data-open-client]{cursor:pointer}#archivedTable tr[data-open-client]:hover td{background:#fbf3f7}
 </style>
 </head>
 <body>
@@ -1640,11 +1644,18 @@ function financeData(month) {
       const paid=record.entries.filter(i=>i.type==='credit'&&!i.down).reduce((n,i)=>n+i.amount,0);
       plan[0].amount=sale-down; plan[0].due=Math.max(plan[0].amount-paid,0);
     }
-    const mine=plan.filter(item=>soldNow||belongs(item.date));
+    // Previsto considera somente o saldo ainda pendente de cada parcela.
+    // Assim, um pagamento parcial reduz a previsão ao restante; parcelas quitadas
+    // deixam de aparecer como valor a receber.
+    const mine=plan.filter(item=>(soldNow||belongs(item.date))&&item.due>0);
     if(mine.length){
-      const exp=mine.reduce((n,i)=>n+i.amount,0);
-      totals.expected+=exp;
-      lists.expected.push({record,amount:exp,detail:mine.map(i=>dateLabel(i.date)+' '+brl(i.amount)).join(' · ')});
+      for(const item of mine){
+        totals.expected+=item.due;
+        lists.expected.push({
+          record,entryId:item.id,amount:item.due,
+          detail:dateLabel(item.date)+' · Parcela: '+brl(item.due)
+        });
+      }
     }
     // Ainda a receber: contabiliza somente UMA parcela pendente por cliente.
     // Primeiro procura a parcela com vencimento no mês de referência. Se a venda
@@ -1657,7 +1668,7 @@ function financeData(month) {
       : pendingInMonth;
     if(nextPending){
       totals.open+=nextPending.due;
-      lists.open.push({record,amount:nextPending.due,
+      lists.open.push({record,entryId:nextPending.id,amount:nextPending.due,
         detail:'Vencimento: '+dateLabel(nextPending.date)+' · Parcela: '+brl(nextPending.due)});
     }
     let paidNow=0; const paidItems=[];
@@ -1723,7 +1734,15 @@ function openFinanceList(key){
   $('financeListTitle').textContent=title+' · '+monthLabel(month);
   $('financeListNote').textContent=note+' Total: '+brl(list.reduce((n,item)=>n+item.amount,0))+'.';
   const head='<thead><tr><th>Cliente</th><th>Detalhes</th><th>Valor</th><th>Ação</th></tr></thead>';
-  const items=list.map(item=>'<tr'+(item.record?' data-open-record="'+esc(item.record.id)+'"':'')+'><td><strong>'+esc(nameOf(item))+'</strong></td><td>'+esc(item.detail||'—')+'</td><td class="mono noWrap">'+brl(item.amount)+'</td><td>'+(item.record?'<button type="button" data-open-record="'+esc(item.record.id)+'">Abrir cadastro</button>':'<small>Sem cadastro</small>')+'</td></tr>').join('');
+  const items=list.map(item=>{
+    const openButton=item.record
+      ? '<button type="button" class="finance-list-action" data-open-record="'+esc(item.record.id)+'">Abrir cadastro</button>'
+      : '<small>Sem cadastro</small>';
+    const payButton=item.record&&item.entryId&&item.amount>0
+      ? '<button type="button" class="finance-list-action primary" data-pay-installment="'+esc(item.record.id)+'" data-pay-entry="'+esc(item.entryId)+'" data-pay-amount="'+item.amount+'">Pagar parcela</button>'
+      : '';
+    return '<tr><td><strong>'+esc(nameOf(item))+'</strong></td><td>'+esc(item.detail||'—')+'</td><td class="mono noWrap">'+brl(item.amount)+'</td><td><div class="finance-list-actions">'+openButton+payButton+'</div></td></tr>';
+  }).join('');
   $('financeListBody').innerHTML='<table>'+head+'<tbody>'+(items||'<tr><td colspan="4" class="empty">Nenhum cliente nesta lista.</td></tr>')+'</tbody></table>';
   $('financeListDialog').showModal();
 }
@@ -1736,14 +1755,77 @@ $('financeTotals').onkeydown=event=>{
   const card=event.target.closest('[data-fstat]');
   if(card){event.preventDefault();openFinanceList(card.dataset.fstat);}
 };
-$('financeListBody').onclick=event=>{
-  const row=event.target.closest('[data-open-record]');
-  if(!row) return;
-  const record=records.find(item=>item.id===row.dataset.openRecord);
+$('financeListBody').onclick=async event=>{
+  const pay=event.target.closest('[data-pay-installment]');
+  if(pay){
+    await payFinanceInstallment(pay.dataset.payInstallment,pay.dataset.payEntry);
+    return;
+  }
+  const open=event.target.closest('[data-open-record]');
+  if(!open) return;
+  const record=records.find(item=>item.id===open.dataset.openRecord);
   if(!record) return;
   $('financeListDialog').close();
   openEditor(record);
 };
+
+let payingFinanceInstallment=false;
+async function payFinanceInstallment(recordId,entryId){
+  if(payingFinanceInstallment||saving||!ready||!currentUser||!db) return;
+  const record=records.find(item=>item.id===recordId);
+  if(!record) return;
+  const currentPlan=planList(record.entries).find(item=>item.id===entryId);
+  if(!currentPlan||currentPlan.due<=0){
+    $('financeListNote').textContent='Esta parcela já está quitada ou foi atualizada. Atualize a lista para continuar.';
+    return;
+  }
+  const amount=currentPlan.due;
+  const name=record.data.name||'este cliente';
+  if(!(await askConfirm('Confirmar o pagamento de '+brl(amount)+' da parcela de '+name+'? O recebimento será registrado no cadastro e a parcela ficará quitada.'))) return;
+  if(payingFinanceInstallment) return;
+  payingFinanceInstallment=true;
+  const buttons=$('financeListBody').querySelectorAll('[data-pay-installment]');
+  buttons.forEach(button=>button.disabled=true);
+  $('financeListNote').textContent='Registrando pagamento…';
+  try{
+    const ref=api.doc(db,'users',currentUser.uid,'clients',recordId);
+    let updated=null;
+    await api.runTransaction(db,async transaction=>{
+      const snapshot=await transaction.get(ref);
+      if(!snapshot.exists()) throw new Error('missing');
+      const current=snapshot.data();
+      const data=(current.data&&typeof current.data==='object')?current.data:{};
+      const entries=Array.isArray(current.entries)?current.entries:[];
+      const installment=planList(entries).find(item=>item.id===entryId);
+      if(!installment||installment.due<=0) throw new Error('already-paid');
+      const credit={
+        id:id(),type:'credit',date:isoToday(),
+        memo:'Pagamento de parcela',amount:installment.due,parcel:entryId
+      };
+      if(data.payment) credit.payment=data.payment;
+      entries.push(credit);
+      const revision=(Number(current.revision)||0)+1;
+      transaction.set(ref,{...current,data,entries,revision,updatedAt:api.serverTimestamp()});
+      updated={...record,data,entries,revision};
+    });
+    if(updated) records=records.map(item=>item.id===recordId?updated:item);
+    render();
+    renderFinance();
+    const selected=$('financeMonth').value;
+    openFinanceList($('financeListTitle').textContent.startsWith('Previsto')?'expected':'open');
+    $('financeMonth').value=selected;
+    $('financeListNote').textContent='Pagamento registrado. A parcela foi quitada e o cadastro foi atualizado.';
+  }catch(error){
+    console.error('Erro ao pagar parcela pelo financeiro:',error);
+    $('financeListNote').textContent=error.message==='already-paid'
+      ? 'Esta parcela já foi quitada em outro acesso. A lista foi atualizada.'
+      : 'Não foi possível registrar o pagamento. Verifique a conexão e tente novamente.';
+    renderFinance();
+  }finally{
+    payingFinanceInstallment=false;
+    $('financeListBody').querySelectorAll('[data-pay-installment]').forEach(button=>button.disabled=false);
+  }
+}
 let financeEditTarget=null;
 $('financeTable').onclick=event=>{
   const clear=event.target.closest('[data-clear-sale]');
