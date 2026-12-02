@@ -778,6 +778,32 @@ dialog#calcDialog{width:min(580px,calc(100% - 22px))}
 dialog#movement #movePayField,#financeEditDialog #financeEditPayField{grid-column:1/-1}
 #vendas .expense-card select{width:100%}
 </style>
+<style id="selects-veludo">
+/* Receita óptica no celular: os nomes já aparecem em cada quadrinho, então o cabeçalho some */
+@media(max-width:700px){dialog#editor #fields .rx thead{display:none!important}}
+.app-main .hero{overflow:visible!important}
+/* Caixa de seleção aveludada (substitui a lista branca nativa do celular) */
+.fsel{position:relative;display:block;width:100%;min-width:0}
+.fsel>select{position:absolute!important;left:0;bottom:0;width:100%!important;height:1px!important;min-height:0!important;margin:0!important;padding:0!important;opacity:0;pointer-events:none;border:0!important;box-shadow:none!important}
+.fsel .fsel-btn{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:46px;padding:11px 14px;text-align:left;border:1px solid #e1cdd8;border-radius:14px;background:linear-gradient(180deg,#fff 0%,#fbf3f7 100%);color:#30232b;font-weight:650;font-size:inherit;box-shadow:inset 0 1px 0 #fff,inset 0 -2px 0 #f0dde6,0 6px 14px #5b243d14;transform:none}
+.fsel .fsel-btn:hover:not(:disabled){transform:none;filter:none;box-shadow:inset 0 1px 0 #fff,inset 0 -2px 0 #ecd3df,0 8px 18px #5b243d1f}
+.fsel .fsel-btn:active:not(:disabled){transform:translateY(1px);box-shadow:inset 0 2px 6px #5b243d22}
+.fsel.open .fsel-btn{border-color:#b56c88;box-shadow:0 0 0 4px #b56c8820,inset 0 1px 0 #fff,0 8px 18px #5b243d1f}
+.fsel .fsel-btn:disabled{opacity:.55}
+.fsel-text{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fsel-text.placeholder{color:#8a7683;font-weight:560}
+.fsel-btn svg{flex:0 0 18px;width:18px!important;height:18px!important;stroke:#7a2b4a;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}
+.fsel.open .fsel-btn svg{transform:rotate(180deg)}
+.fsel-list{position:absolute;z-index:60;left:0;right:0;top:calc(100% + 8px);display:none;max-height:272px;overflow:auto;padding:7px;border:1px solid #e8d3de;border-radius:18px;background:radial-gradient(ellipse at 100% 0,#f7e6ee 0,transparent 55%),linear-gradient(160deg,#fff,#fbf2f7);box-shadow:inset 0 1px #fff,0 22px 46px #3b142a38,0 4px 12px #3b142a1c}
+.fsel.open .fsel-list{display:grid;gap:4px}
+.fsel.up .fsel-list{top:auto;bottom:calc(100% + 8px)}
+.fsel-group{padding:8px 12px 4px;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#8a7180}
+.fsel-list .fsel-opt{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:46px;padding:11px 13px;border:1px solid transparent;border-radius:13px;background:transparent;color:#3d2c36;font-weight:650;text-align:left;box-shadow:none;transform:none;white-space:normal}
+.fsel-list .fsel-opt:hover:not(:disabled){background:linear-gradient(145deg,#fff,#f6e6ee);border-color:#ecd3df;transform:none;box-shadow:inset 0 1px #fff,0 4px 10px #5b243d10}
+.fsel-list .fsel-opt[aria-selected=true]{color:#fff;background:linear-gradient(145deg,#a94b6b,#76213f 85%);border-color:#72203d;box-shadow:inset 0 1px #ffffff55,0 6px 14px #76213f33}
+.fsel-opt .chk{display:inline-flex;opacity:0}.fsel-opt[aria-selected=true] .chk{opacity:1}
+.fsel-opt .chk svg{width:18px!important;height:18px!important;stroke:currentColor;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+</style>
 </head>
 <body>
 <svg class="brand-filter" width="0" height="0" aria-hidden="true"><defs>
@@ -2039,12 +2065,16 @@ $('saleForm').onsubmit=async event=>{
       if(editing){
         if(!existing.exists()||existing.data().revision!==editing.revision) throw Error('revision');
       }else if(existing.exists()) return;
-      transaction.set(ref,{data:{kind:'sale',product,amount,payment:v.payment,date:v.date},entries:[],revision:(editing?.revision||0)+1,updatedAt:api.serverTimestamp()});
+      transaction.set(ref,{data:{kind:'sale',name:product,product,amount,payment:v.payment,date:v.date},entries:[],revision:(editing?.revision||0)+1,updatedAt:api.serverTimestamp()});
     });
     resetSaleEditor();
     $('saleError').textContent=editing?'Venda atualizada.':'Venda registrada.';
-  }catch{
-    $('saleError').textContent='Não foi possível confirmar a venda. Tente novamente.';
+  }catch(error){
+    console.error('Erro ao registrar venda:',error);
+    const code=error?.code||error?.message||'desconhecido';
+    $('saleError').textContent=code==='permission-denied'
+      ? 'O Firebase bloqueou o registro (permission-denied). As regras do Firestore precisam aceitar documentos de venda (id "sale-" e kind "sale").'
+      : 'Não foi possível confirmar a venda. Erro: '+code;
   }finally{
     saleSaving=false;
     renderSales();
@@ -2129,6 +2159,86 @@ $('calcForm').onsubmit=event=>{
   $('calcDialog').close();
 };
 
+/* ===== Caixas de seleção aveludadas ===== */
+(function(){
+  const chevron='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+  const check='<span class="chk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg></span>';
+  const desc=Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,'value');
+  const closeAll=except=>document.querySelectorAll('.fsel.open').forEach(box=>{
+    if(box===except) return;
+    box.classList.remove('open');
+    box.querySelector('.fsel-btn')?.setAttribute('aria-expanded','false');
+  });
+  document.addEventListener('click',event=>{ if(!event.target.closest('.fsel')) closeAll(); });
+  document.addEventListener('keydown',event=>{
+    if(event.key==='Escape' && document.querySelector('.fsel.open')){ event.preventDefault(); event.stopPropagation(); closeAll(); }
+  },true);
+  function enhance(select){
+    if(select.dataset.fsel) return;
+    select.dataset.fsel='1';
+    const wrap=document.createElement('div'); wrap.className='fsel';
+    const btn=document.createElement('button'); btn.type='button'; btn.className='fsel-btn';
+    btn.setAttribute('aria-haspopup','listbox'); btn.setAttribute('aria-expanded','false');
+    btn.innerHTML='<span class="fsel-text"></span>'+chevron;
+    const text=btn.firstChild;
+    const list=document.createElement('div'); list.className='fsel-list'; list.setAttribute('role','listbox');
+    const labelText=select.closest('label')?.childNodes[0]?.textContent?.trim();
+    if(labelText) btn.setAttribute('aria-label',labelText);
+    select.parentNode.insertBefore(wrap,select);
+    wrap.append(btn,list,select);
+    select.tabIndex=-1;
+    function update(){
+      const option=select.selectedOptions[0];
+      text.textContent=option?option.textContent.trim():'';
+      text.classList.toggle('placeholder',!option||option.value==='');
+      for(const el of list.querySelectorAll('.fsel-opt')) el.setAttribute('aria-selected',String(el.dataset.v===select.value));
+    }
+    function rebuild(){
+      list.replaceChildren();
+      const add=option=>{
+        const item=document.createElement('button');
+        item.type='button'; item.className='fsel-opt'; item.setAttribute('role','option'); item.dataset.v=option.value;
+        const span=document.createElement('span'); span.textContent=option.textContent.trim();
+        item.append(span); item.insertAdjacentHTML('beforeend',check);
+        list.append(item);
+      };
+      for(const child of select.children){
+        if(child.tagName==='OPTGROUP'){
+          const head=document.createElement('div'); head.className='fsel-group'; head.textContent=child.label; list.append(head);
+          for(const option of child.children) add(option);
+        }else if(child.tagName==='OPTION') add(child);
+      }
+      update();
+    }
+    btn.addEventListener('click',()=>{
+      if(wrap.classList.contains('open')){ closeAll(); return; }
+      closeAll(wrap);
+      wrap.classList.remove('up');
+      const rect=btn.getBoundingClientRect(), below=innerHeight-rect.bottom;
+      if(below<340 && rect.top>below) wrap.classList.add('up');
+      wrap.classList.add('open'); btn.setAttribute('aria-expanded','true');
+    });
+    list.addEventListener('click',event=>{
+      const item=event.target.closest('.fsel-opt');
+      if(!item) return;
+      event.preventDefault(); event.stopPropagation();
+      desc.set.call(select,item.dataset.v);
+      update(); closeAll();
+      select.dispatchEvent(new Event('input',{bubbles:true}));
+      select.dispatchEvent(new Event('change',{bubbles:true}));
+      btn.focus();
+    });
+    select.addEventListener('focus',()=>btn.focus());
+    Object.defineProperty(select,'value',{configurable:true,get(){return desc.get.call(select);},set(v){desc.set.call(select,v);update();}});
+    new MutationObserver(rebuild).observe(select,{childList:true,subtree:true});
+    new MutationObserver(()=>{btn.disabled=select.disabled;}).observe(select,{attributes:true,attributeFilter:['disabled']});
+    select.form?.addEventListener('reset',()=>setTimeout(update,0));
+    btn.disabled=select.disabled;
+    rebuild();
+  }
+  document.querySelectorAll('select').forEach(enhance);
+})();
+
 render();
 showSection();
 firebaseStart().catch(()=>{$('notice').textContent='Falha ao iniciar o Firebase. Confira a configuração e recarregue a página.';});
@@ -2140,3 +2250,4 @@ NOTIFICAÇÕES:
 A voz utiliza a síntese de fala disponível no navegador em português do Brasil. A voz exata depende das vozes instaladas no aparelho. Os avisos funcionam com o sistema aberto; notificações em segundo plano exigem push/service worker e servidor.
 -->
 </body></html>
+
