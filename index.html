@@ -1645,16 +1645,20 @@ function financeData(month) {
       const exp=mine.reduce((n,i)=>n+i.amount,0);
       totals.expected+=exp;
       lists.expected.push({record,amount:exp,detail:mine.map(i=>dateLabel(i.date)+' '+brl(i.amount)).join(' · ')});
-      // No indicador de parcelas em aberto, cada cliente entra uma única vez:
-      // somente a primeira parcela ainda pendente com vencimento no mês selecionado.
-      // Parcelas de outros meses não entram, mesmo quando a venda foi feita neste mês.
-      const monthlyOpen=plan.filter(i=>belongs(i.date)&&i.due>0)
-        .sort((a,b)=>a.date.localeCompare(b.date))[0];
-      if(monthlyOpen){
-        totals.open+=monthlyOpen.due;
-        lists.open.push({record,amount:monthlyOpen.due,
-          detail:'Vencimento: '+dateLabel(monthlyOpen.date)+' · Parcela: '+brl(monthlyOpen.due)});
-      }
+    }
+    // Ainda a receber: contabiliza somente UMA parcela pendente por cliente.
+    // Primeiro procura a parcela com vencimento no mês de referência. Se a venda
+    // foi registrada no mês selecionado e as parcelas começam nos meses seguintes,
+    // considera a próxima parcela em aberto desse cliente (não soma as demais).
+    const pendingInMonth=plan.filter(i=>belongs(i.date)&&i.due>0)
+      .sort((a,b)=>a.date.localeCompare(b.date))[0];
+    const nextPending=soldNow
+      ? (pendingInMonth || plan.filter(i=>i.due>0).sort((a,b)=>a.date.localeCompare(b.date))[0])
+      : pendingInMonth;
+    if(nextPending){
+      totals.open+=nextPending.due;
+      lists.open.push({record,amount:nextPending.due,
+        detail:'Vencimento: '+dateLabel(nextPending.date)+' · Parcela: '+brl(nextPending.due)});
     }
     let paidNow=0; const paidItems=[];
     for(const entry of record.entries) {
