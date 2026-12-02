@@ -1087,6 +1087,36 @@ async function archiveRecord(record,question,feedback){
     say('Não foi possível apagar. Erro: '+(error?.code||error?.message||'desconhecido'));
   }finally{archiving=false;}
 }
+
+async function deleteClient(record){
+  if(!record){$('notice').textContent='Cliente não encontrado. Atualize a página.';return;}
+  if(!currentUser||!db){$('notice').textContent='Entre com sua conta Google para excluir clientes.';return;}
+  if(!ready){$('notice').textContent='Sem confirmação do servidor. Reconecte e tente novamente.';return;}
+  if(archiving||saving||expenseSaving){$('notice').textContent='Aguarde a operação em andamento terminar e tente novamente.';return;}
+  const name=record.data.name||'este cliente';
+  const question='Deseja excluir definitivamente o cliente '+name+'? O cadastro, a venda, as parcelas e os recebimentos vinculados serão removidos do sistema.';
+  if(!(await askConfirm(question))) return;
+  if(archiving) return;
+  archiving=true;
+  $('notice').textContent='Excluindo cliente…';
+  try{
+    const ref=api.doc(db,'users',currentUser.uid,'clients',record.id);
+    try{
+      await api.deleteDoc(ref);
+      $('notice').textContent='Cliente '+name+' excluído com sucesso.';
+    }catch(error){
+      if(error?.code!=='permission-denied') throw error;
+      await api.updateDoc(ref,{'data.archived':true,revision:(Number(record.revision)||0)+1,updatedAt:api.serverTimestamp()});
+      $('notice').textContent='Cliente '+name+' removido da lista. O Firebase aplicou arquivamento em vez de exclusão definitiva.';
+    }
+    if(draft?.id===record.id && $('editor').open) $('editor').close();
+  }catch(error){
+    console.error('Erro ao excluir cliente:',error);
+    $('notice').textContent='Não foi possível excluir o cliente. Erro: '+(error?.code||error?.message||'desconhecido');
+  }finally{
+    archiving=false;
+  }
+}
 const saleFieldKeys=['sale','downPayment','saleDate','payment','warranty','lensWarranty','lens','signature'];
 let clearingSale=false;
 async function clearSale(record,feedback){
@@ -1141,7 +1171,7 @@ function render() {
   $('results').textContent = ready ? shown.length+' de '+data.length+' clientes' : 'Carregando cadastros…';
   $('newClient').disabled = $('report').disabled = !ready;
   renderArchived();
-  $('clients').innerHTML = shown.map(({record,status,next,nextDue,total})=>'<tr><td><strong>'+esc(record.data.name)+'</strong><small>'+esc(record.data.phone || record.data.cpf || '')+'</small></td><td>'+statusPill(status)+'</td><td>'+dateLabel(next)+'</td><td class="mono noWrap">'+(nextDue===undefined?'—':brl(nextDue))+'</td><td class="mono noWrap">'+brl(total)+'</td><td><div class="row-actions"><button data-open="'+esc(record.id)+'">Editar cadastro</button>'+trashButton('clear-sale',record.id,'Apagar venda')+'</div></td></tr>').join('') || '<tr><td colspan="6" class="empty">'+(ready?'Nenhum cliente nesta seleção.':'Aguardando conexão com o Firestore.')+'</td></tr>';
+  $('clients').innerHTML = shown.map(({record,status,next,nextDue,total})=>'<tr><td><strong>'+esc(record.data.name)+'</strong><small>'+esc(record.data.phone || record.data.cpf || '')+'</small></td><td>'+statusPill(status)+'</td><td>'+dateLabel(next)+'</td><td class="mono noWrap">'+(nextDue===undefined?'—':brl(nextDue))+'</td><td class="mono noWrap">'+brl(total)+'</td><td><div class="row-actions"><button data-open="'+esc(record.id)+'">Editar cadastro</button>'+trashButton('clear-sale',record.id,'Apagar venda')+trashButton('delete-client',record.id,'Excluir cliente')+'</div></td></tr>').join('') || '<tr><td colspan="6" class="empty">'+(ready?'Nenhum cliente nesta seleção.':'Aguardando conexão com o Firestore.')+'</td></tr>';
 }
 function setMode(next,user) {
   mode=next; ready=false; records=[]; expenses=[]; birthdays=[]; sales=[]; archivedClients=[]; resetExpenseEditor(); resetSaleEditor(); $('expenseError').textContent=''; $('financeMonth').replaceChildren(); $('expenseMonth').replaceChildren(); filter='all'; $('search').value=''; $('paper').replaceChildren();
@@ -1160,6 +1190,11 @@ function setMode(next,user) {
 $('metrics').onclick=event=>{const button=event.target.closest('[data-filter]'); if(button){filter=button.dataset.filter;render();$('metrics').querySelector('[aria-pressed=true]').focus();}};
 $('search').oninput=render;
 $('clients').onclick=event=>{
+  const remove=event.target.closest('[data-delete-client]');
+  if(remove){
+    deleteClient(records.find(item=>item.id===remove.dataset.deleteClient));
+    return;
+  }
   const clear=event.target.closest('[data-clear-sale]');
   if(clear){
     clearSale(records.find(item=>item.id===clear.dataset.clearSale),'notice');
@@ -2185,9 +2220,14 @@ function renderArchived(){
     return !term || searchKey(d.name).includes(term) || (digits && [d.cpf,d.phone].some(x=>String(x||'').replace(/\D/g,'').includes(digits)));
   });
   card.hidden=!list.length;
-  $('archivedTable').innerHTML=list.length?'<table><thead><tr><th>Cliente</th><th>Fone</th><th>Ação</th></tr></thead><tbody>'+list.map(r=>'<tr data-open-client="'+esc(r.id)+'"><td><strong>'+esc(r.data.name)+'</strong></td><td>'+esc(r.data.phone||'—')+'</td><td><button type="button" data-open-client="'+esc(r.id)+'">Abrir cadastro</button></td></tr>').join('')+'</tbody></table>':'';
+  $('archivedTable').innerHTML=list.length?'<table><thead><tr><th>Cliente</th><th>Fone</th><th>Ação</th></tr></thead><tbody>'+list.map(r=>'<tr data-open-client="'+esc(r.id)+'"><td><strong>'+esc(r.data.name)+'</strong></td><td>'+esc(r.data.phone||'—')+'</td><td><div class="row-actions"><button type="button" data-open-client="'+esc(r.id)+'">Abrir cadastro</button>'+trashButton('delete-client',r.id,'Excluir cliente')+'</div></td></tr>').join('')+'</tbody></table>':'';
 }
 $('archivedTable').onclick=event=>{
+  const remove=event.target.closest('[data-delete-client]');
+  if(remove){
+    deleteClient(records.find(r=>r.id===remove.dataset.deleteClient));
+    return;
+  }
   const row=event.target.closest('[data-open-client]');
   if(!row) return;
   const record=records.find(r=>r.id===row.dataset.openClient);
@@ -2461,4 +2501,3 @@ NOTIFICAÇÕES:
 A voz utiliza a síntese de fala disponível no navegador em português do Brasil. A voz exata depende das vozes instaladas no aparelho. Os avisos funcionam com o sistema aberto; notificações em segundo plano exigem push/service worker e servidor.
 -->
 </body></html>
-
