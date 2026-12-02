@@ -498,7 +498,6 @@ tbody td{color:#3d3039!important}
 }
 
 
-
 /* MOBILE UNIVERSAL — transforma qualquer tabela larga em cartões legíveis */
 @media (max-width:700px){
   html,body{width:100%;max-width:100%;overflow-x:clip}
@@ -691,11 +690,11 @@ dialog#editor .plan-note{padding:2px 4px;font-size:12px;color:#806879}
 .brand-logo img{display:block!important;width:100%!important;height:auto!important;max-height:120px;object-fit:contain!important;object-position:center!important;opacity:1!important;visibility:visible!important;clip-path:none!important;filter:none!important}
 .sidebar .brand{display:flex!important;align-items:center!important;justify-content:center!important;min-width:0!important;width:100%!important;overflow:visible!important}
 .sidebar .brand .brand-logo{flex:0 1 210px!important;width:100%!important;max-width:210px!important}
-/* No menu, Aniversariantes fica imediatamente abaixo de Financeiro em qualquer tela. */
+/* No menu, Aniversariantes fica imediatamente abaixo de Gastos Mensais em qualquer tela. */
 .sidebar nav #clientNav{order:1}
 .sidebar nav #financeNav{order:2}
-.sidebar nav #birthdayNav{order:3}
-.sidebar nav #expenseNav{order:4}
+.sidebar nav #expenseNav{order:3}
+.sidebar nav #birthdayNav{order:4}
 @media (min-width:900px){
  .sidebar .brand{padding:16px 10px 22px!important}
  .sidebar .brand-logo img{filter:brightness(0) invert(1)!important}
@@ -1102,11 +1101,11 @@ function ledgerRows(entries,editable) {
   const saleDate = $('clientForm').elements.namedItem('saleDate').value || debits[0] || '';
   let balance = total;
   const rows = [];
-  if(total>0) rows.push('<tr><td>'+dateLabel(saleDate)+'</td><td><strong>Venda</strong></td><td class="noWrap"><strong>'+brl(total)+'</strong></td><td>—</td><td>D</td><td class="noWrap">'+brl(total)+'</td>'+(editable?'<td></td>':'')+'</tr>');
+  if(total>0) rows.push('<tr><td>'+dateLabel(saleDate)+'</td><td><strong>Venda</strong></td><td class="noWrap"><strong>'+brl(total)+'</strong></td><td>—</td><td>D<small>Compra · '+dateLabel(saleDate)+'</small></td><td class="noWrap">'+brl(total)+'</td>'+(editable?'<td></td>':'')+'</tr>');
   for(const item of entries.filter(entry=>entry.type==='credit').sort((a,b)=>a.date.localeCompare(b.date))) {
     balance -= item.amount;
     const parcel = entries.find(x=>x.id===item.parcel);
-    rows.push('<tr><td>'+dateLabel(item.date)+'</td><td>'+esc(item.memo)+(parcel?'<small>'+esc(parcel.memo)+' · '+dateLabel(parcel.date)+'</small>':'')+'</td><td>—</td><td class="noWrap">'+brl(item.amount)+'</td><td>C</td><td class="noWrap">'+brl(balance)+'</td>'+(editable?'<td class="ledger-actions">'+trashButton('remove',item.id,'Apagar lançamento')+'</td>':'')+'</tr>');
+    rows.push('<tr><td>'+dateLabel(item.date)+'</td><td>'+esc(item.memo)+(parcel?'<small>'+esc(parcel.memo)+' · '+dateLabel(parcel.date)+'</small>':'')+'</td><td>—</td><td class="noWrap">'+brl(item.amount)+'</td><td>C<small>'+(item.down?'Entrada':'Pagamento')+' · '+dateLabel(item.date)+'</small></td><td class="noWrap">'+brl(balance)+'</td>'+(editable?'<td class="ledger-actions">'+trashButton('remove',item.id,'Apagar lançamento')+'</td>':'')+'</tr>');
   }
   return rows.join('');
 }
