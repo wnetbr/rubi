@@ -1516,9 +1516,9 @@ function renderReport(){
 }
 $('report').onclick=()=>{$('reportFilter').value=filter;renderReport();$('reportDialog').showModal();};
 $('reportFilter').onchange=renderReport;
-function print(title,body){
+function imprimirRelatorio(title,body){
   const clean=document.createElement('div');
-  clean.innerHTML=body;
+  clean.innerHTML=body || '<p>Sem registros nesta seleção.</p>';
   clean.querySelectorAll('button,.row-actions,.print-hide').forEach(el=>el.remove());
   clean.querySelectorAll('table').forEach(table=>{
     [...table.querySelectorAll('thead th')].forEach((th,index)=>{
@@ -1527,19 +1527,25 @@ function print(title,body){
       }
     });
   });
+  if(!clean.textContent.trim()) clean.innerHTML='<p>Sem registros nesta seleção.</p>';
   $('paper').innerHTML='<h1>Ótica Rubi</h1><h2>'+esc(title)+'</h2><p>Emissão: '+dateLabel(isoToday())+'</p>'+clean.innerHTML;
   const originalTitle=document.title;
   document.title=title+' · Ótica Rubi';
-  window.addEventListener('afterprint',()=>{document.title=originalTitle;},{once:true});
+  const openDialogs=[...document.querySelectorAll('dialog[open]')];
+  openDialogs.forEach(dialog=>dialog.close());
+  window.addEventListener('afterprint',()=>{
+    document.title=originalTitle;
+    openDialogs.forEach(dialog=>{if(!dialog.open)dialog.showModal();});
+  },{once:true});
   requestAnimationFrame(()=>setTimeout(()=>window.print(),50));
 }
 window.addEventListener('afterprint',()=>$('paper').replaceChildren());
-$('printReport').onclick=()=>{renderReport();print('Relatório de clientes', '<p>'+labels[$('reportFilter').value]+' · '+esc($('reportTotals').textContent)+'</p>'+$('reportBody').innerHTML);};
+$('printReport').onclick=()=>{renderReport();imprimirRelatorio('Relatório de clientes', '<p>'+(labels[$('reportFilter').value]||'Todos')+' · '+esc($('reportTotals').textContent)+'</p>'+$('reportBody').innerHTML);};
 $('printFicha').onclick=()=>{
   if(!$('clientForm').reportValidity()) return;
   const data=formData();
-  print('Nota de pedido',groups.map(([title,fields])=>'<h2>'+title+'</h2><p>'+fields.map(([key,label])=>'<strong>'+label+':</strong> '+esc(data[key]||'—')).join(' &nbsp; · &nbsp; ')+'</p>'+(title==='Receita óptica'?rxTable(data):'')).join('')+
-    '<h2>Histórico</h2><table><thead><tr><th>Data</th><th>Histórico</th><th>Débito</th><th>Crédito</th><th>D/C</th><th>Saldo</th></tr></thead><tbody>'+ledgerRows(draft.entries,false)+'</tbody></table><h2>Previsão de parcelas</h2><table><thead><tr><th>Parcela</th><th>Vencimento</th><th>Valor</th><th>Situação</th></tr></thead><tbody>'+planRows(draft.entries,false)+'</tbody></table><p class="signature">Assinatura</p>');
+  imprimirRelatorio('Nota de pedido',groups.map(([title,fields])=>'<h2>'+title+'</h2><p>'+fields.map(([key,label])=>'<strong>'+label+':</strong> '+esc(data[key]||'—')).join(' &nbsp; · &nbsp; ')+'</p>'+(title==='Receita óptica'?rxTable(data):'')).join('')+
+    '<h2>Histórico</h2><table><thead><tr><th>Data</th><th>Histórico</th><th>Débito</th><th>Crédito</th><th>D/C</th><th>Saldo</th></tr></thead><tbody>'+ledgerRows(draft?.entries||[],false)+'</tbody></table><h2>Previsão de parcelas</h2><table><thead><tr><th>Parcela</th><th>Vencimento</th><th>Valor</th><th>Situação</th></tr></thead><tbody>'+planRows(draft?.entries||[],false)+'</tbody></table><p class="signature">Assinatura</p>');
 };
 $('logout').onclick=async ()=>{
   if(saving || expenseSaving || archiving) return;
@@ -1950,10 +1956,11 @@ $('financeEditForm').onsubmit=async event=>{
   }
 };
 $('printFinance').onclick=()=>{
-  print('Financeiro · '+monthLabel($('financeMonth').value),
-    '<p>'+esc($('financeRange').textContent)+'</p>'+
-    financeLabels.map(([key,label])=>'<div>'+label+': '+brl(financeData($('financeMonth').value).totals[key])+'</div>').join('')+
-    $('financeTable').innerHTML);
+  const month=$('financeMonth').value||currentMonth();
+  imprimirRelatorio('Financeiro · '+monthLabel(month),
+    '<p>'+esc($('financeRange').textContent||monthLabel(month))+'</p>'+
+    financeLabels.map(([key,label])=>'<div>'+label+': '+brl(financeData(month).totals[key])+'</div>').join('')+
+    ($('financeTable').innerHTML||'<p>Sem registros neste mês.</p>'));
 };
 function renderExpenses(){
   const select=$('expenseMonth');
@@ -2014,8 +2021,8 @@ $('expenseTable').onclick=event=>{
   form.memo.focus();
 };
 $('printExpenses').onclick=()=>{
-  if(!ready) return;
-  print('Gastos Mensais · '+monthLabel($('expenseMonth').value),'<p>'+esc($('expenseTotal').textContent)+'</p>'+$('expenseTable').innerHTML);
+  const month=$('expenseMonth').value||currentMonth();
+  imprimirRelatorio('Gastos Mensais · '+monthLabel(month),'<p>'+esc($('expenseTotal').textContent)+'</p>'+($('expenseTable').innerHTML||'<p>Sem registros neste mês.</p>'));
 };
 $('expenseForm').onsubmit=async event=>{
   event.preventDefault();
@@ -2300,8 +2307,8 @@ $('salesTable').onclick=event=>{
   f.product.focus();
 };
 $('printSales').onclick=()=>{
-  if(!ready) return;
-  print('Vendas · '+monthLabel($('salesMonth').value),'<p>'+esc($('salesTotal').textContent)+'</p>'+$('salesTable').innerHTML);
+  const month=$('salesMonth').value||currentMonth();
+  imprimirRelatorio('Vendas · '+monthLabel(month),'<p>'+esc($('salesTotal').textContent)+'</p>'+($('salesTable').innerHTML||'<p>Sem registros neste mês.</p>'));
 };
 $('saleForm').onsubmit=async event=>{
   event.preventDefault();
