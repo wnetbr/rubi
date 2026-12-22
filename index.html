@@ -992,16 +992,21 @@ const groups = [
   ['Receita óptica',[['doctor','Nome do médico']]],
   ['Nota de pedido',[['sale','Valor da venda (R$)'],['downPayment','Entrada da compra (R$)'],['saleDate','Data da venda'],['payment','Forma de pagamento',true],['warranty','Garantia'],['lensWarranty','Garantia da lente'],['lens','Lente'],['signature','Assinatura (nome ou referência à ficha física)']]]
 ];
-const rxRows = [['Longe · OD',0],['Perto · OD',2],['Perto · OE',3]];
-const rxCols = [['Esférico',0],['Cilindro',1],['Eixo',2],['DNP',4],['Altura',5],['Altura',6]];
+const rxRows = [['Longe · OD',0],['Longe · OE',2],['Perto · AO',3]];
+const rxCols = [['Esférico',0],['Cilindro',1],['Eixo',2],['DNP',4],['Altura',5]];
 let records = [], birthdays = [], filter = 'all', draft = null, moveType, mode = '', auth, api, db, currentUser, unsubscribe, ready = false, saving = false, dirty = false;
 // Configure no servidor o endpoint seguro que integra a API oficial do WhatsApp Business.
 // Nunca coloque token da Meta/WhatsApp neste HTML. O endpoint deve enviar somente para clientes
 // que autorizaram receber mensagens e usar um modelo aprovado pela Meta.
 let birthdayAudioContext = null, birthdaySoundEnabled = false, birthdayVoiceEnabled = false;
 const rxKey = (row,col) => 'rx_'+row+'_'+col;
+function rxCell(values,row,r,col,c) {
+  if(c!==5) return values ? esc(values[rxKey(r,c)]) : '<input maxlength="24" name="'+rxKey(r,c)+'" aria-label="'+row+' — '+col+'">';
+  if(values) return esc([values[rxKey(r,5)],values[rxKey(r,6)]].filter(Boolean).join(' / '));
+  return '<span style="display:flex;gap:5px"><input maxlength="24" name="'+rxKey(r,5)+'" aria-label="'+row+' — Altura 1"><input maxlength="24" name="'+rxKey(r,6)+'" aria-label="'+row+' — Altura 2"></span>';
+}
 function rxTable(values) {
-  return '<div class="tableWrap"><table class="rx"><thead><tr><th>Visão / olho</th>'+rxCols.map(([col])=>'<th>'+col+'</th>').join('')+'</tr></thead><tbody>'+rxRows.map(([row,r])=>'<tr><th>'+row+'</th>'+rxCols.map(([col,c])=>'<td>'+(values ? esc(values[rxKey(r,c)]) : '<input maxlength="24" name="'+rxKey(r,c)+'" aria-label="'+row+' — '+col+'">')+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
+  return '<div class="tableWrap"><table class="rx"><thead><tr><th>Visão / olho</th>'+rxCols.map(([col])=>'<th>'+col+'</th>').join('')+'</tr></thead><tbody>'+rxRows.map(([row,r])=>'<tr><th>'+row+'</th>'+rxCols.map(([col,c])=>'<td>'+rxCell(values,row,r,col,c)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
 }
 $('fields').innerHTML = groups.map(([title,fields])=>'<fieldset><legend>'+title+'</legend><div class="grid">'+fields.map(([key,label,required])=>key==='payment'?'<label class="wide">'+label+'<select name="payment"><option value="">Selecione a forma de pagamento</option><option value="Dinheiro">Dinheiro</option><option value="Pix">Pix</option><optgroup label="Cartão"><option value="Cartão de crédito">Cartão de crédito</option><option value="Cartão de débito">Cartão de débito</option></optgroup></select></label>':'<label'+(required?' class="wide"':'')+'>'+label+'<input name="'+key+'" maxlength="200" '+(required?'required ':'')+(['phone','guarantorPhone'].includes(key)?'type="tel" ':(key==='sale'||key==='downPayment')?'inputmode="decimal" ':(key==='saleDate'||key==='birthday')?'type="date" ':'')+'></label>').join('')+'</div>'+(title==='Receita óptica'?rxTable(): '')+'</fieldset>').join('');
 const id = () => globalThis.crypto?.randomUUID?.() ?? Date.now()+'-'+Math.random().toString(36).slice(2);
