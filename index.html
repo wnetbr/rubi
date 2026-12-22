@@ -987,7 +987,7 @@ function centsFrom(value) {
 const labels = {all:'Todos', 'em-dia':'Em dia', vencendo:'Vencendo', vencidos:'Vencidos'};
 const order = ['all','em-dia','vencendo','vencidos'];
 const groups = [
-  ['Cliente',[['name','Nome',true],['cpf','CPF'],['rg','RG'],['phone','Fone'],['work','Trabalho'],['address','Endereço'],['number','Nº'],['district','Bairro'],['reference','P. Ref.']]],
+  ['Cliente',[['name','Nome',true],['cpf','CPF'],['rg','RG'],['phone','Fone'],['birthday','Data de aniversário'],['work','Trabalho'],['address','Endereço'],['number','Nº'],['district','Bairro'],['reference','P. Ref.']]],
   ['Avalista',[['guarantor','Nome do avalista'],['guarantorAddress','Endereço do avalista'],['guarantorCpf','CPF do avalista'],['guarantorPhone','Fone do avalista'],['guarantorWork','Trabalho do avalista']]],
   ['Receita óptica',[['doctor','Nome do médico']]],
   ['Nota de pedido',[['sale','Valor da venda (R$)'],['downPayment','Entrada da compra (R$)'],['saleDate','Data da venda'],['payment','Forma de pagamento',true],['warranty','Garantia'],['lensWarranty','Garantia da lente'],['lens','Lente'],['signature','Assinatura (nome ou referência à ficha física)']]]
@@ -1003,7 +1003,7 @@ const rxKey = (row,col) => 'rx_'+row+'_'+col;
 function rxTable(values) {
   return '<div class="tableWrap"><table class="rx"><thead><tr><th>Visão / olho</th>'+rxCols.map(([col])=>'<th>'+col+'</th>').join('')+'</tr></thead><tbody>'+rxRows.map(([row,r])=>'<tr><th>'+row+'</th>'+rxCols.map(([col,c])=>'<td>'+(values ? esc(values[rxKey(r,c)]) : '<input maxlength="24" name="'+rxKey(r,c)+'" aria-label="'+row+' — '+col+'">')+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
 }
-$('fields').innerHTML = groups.map(([title,fields])=>'<fieldset><legend>'+title+'</legend><div class="grid">'+fields.map(([key,label,required])=>key==='payment'?'<label class="wide">'+label+'<select name="payment"><option value="">Selecione a forma de pagamento</option><option value="Dinheiro">Dinheiro</option><option value="Pix">Pix</option><optgroup label="Cartão"><option value="Cartão de crédito">Cartão de crédito</option><option value="Cartão de débito">Cartão de débito</option></optgroup></select></label>':'<label'+(required?' class="wide"':'')+'>'+label+'<input name="'+key+'" maxlength="200" '+(required?'required ':'')+(['phone','guarantorPhone'].includes(key)?'type="tel" ':(key==='sale'||key==='downPayment')?'inputmode="decimal" ':key==='saleDate'?'type="date" ':'')+'></label>').join('')+'</div>'+(title==='Receita óptica'?rxTable(): '')+'</fieldset>').join('');
+$('fields').innerHTML = groups.map(([title,fields])=>'<fieldset><legend>'+title+'</legend><div class="grid">'+fields.map(([key,label,required])=>key==='payment'?'<label class="wide">'+label+'<select name="payment"><option value="">Selecione a forma de pagamento</option><option value="Dinheiro">Dinheiro</option><option value="Pix">Pix</option><optgroup label="Cartão"><option value="Cartão de crédito">Cartão de crédito</option><option value="Cartão de débito">Cartão de débito</option></optgroup></select></label>':'<label'+(required?' class="wide"':'')+'>'+label+'<input name="'+key+'" maxlength="200" '+(required?'required ':'')+(['phone','guarantorPhone'].includes(key)?'type="tel" ':(key==='sale'||key==='downPayment')?'inputmode="decimal" ':(key==='saleDate'||key==='birthday')?'type="date" ':'')+'></label>').join('')+'</div>'+(title==='Receita óptica'?rxTable(): '')+'</fieldset>').join('');
 const id = () => globalThis.crypto?.randomUUID?.() ?? Date.now()+'-'+Math.random().toString(36).slice(2);
 function planList(entries) {
   const debits = entries.filter(item=>item.type==='debit').map(item=>({...item})).sort((a,b)=>a.date.localeCompare(b.date));
@@ -1109,6 +1109,11 @@ async function deleteClient(record){
       await api.updateDoc(ref,{'data.archived':true,revision:(Number(record.revision)||0)+1,updatedAt:api.serverTimestamp()});
       $('notice').textContent='Cliente '+name+' removido da lista. O Firebase aplicou arquivamento em vez de exclusão definitiva.';
     }
+    try{
+      const birthdayRef=api.doc(db,'users',currentUser.uid,'clients','birthday-client-'+record.id);
+      try{ await api.deleteDoc(birthdayRef); }
+      catch{ await api.updateDoc(birthdayRef,{'data.archived':true,updatedAt:api.serverTimestamp()}); }
+    }catch{}
     if(draft?.id===record.id && $('editor').open) $('editor').close();
   }catch(error){
     console.error('Erro ao excluir cliente:',error);
@@ -1495,10 +1500,17 @@ $('clientForm').onsubmit=async event=>{
   $('editorError').textContent='';
   try{
     const ref=api.doc(db,'users',currentUser.uid,'clients',edit.id);
+    const birthdayRef=api.doc(db,'users',currentUser.uid,'clients','birthday-client-'+edit.id);
     await api.runTransaction(db,async transaction=>{
       const snapshot=await transaction.get(ref);
       if((snapshot.exists()?snapshot.data().revision:0)!==originalRevision) throw new Error('alterado');
+      const birthdaySnapshot=await transaction.get(birthdayRef);
       transaction.set(ref,{data:edit.data,entries:edit.entries,revision:edit.revision,updatedAt:api.serverTimestamp()});
+      if(validDate(edit.data.birthday)){
+        transaction.set(birthdayRef,{data:{kind:'birthday',name:edit.data.name,date:edit.data.birthday,phone:edit.data.phone||''},entries:[],revision:(birthdaySnapshot.exists()?(Number(birthdaySnapshot.data().revision)||0):0)+1,updatedAt:api.serverTimestamp()});
+      }else if(birthdaySnapshot.exists() && !birthdaySnapshot.data().data?.archived){
+        transaction.update(birthdayRef,{'data.archived':true,updatedAt:api.serverTimestamp()});
+      }
     });
     dirty=false; $('editor').close(); render();
   }catch(error){
