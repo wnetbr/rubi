@@ -41,6 +41,7 @@ button:not(:disabled):active,.nav-link:active{transform:translateY(2px) scale(.9
 .card,dialog{box-shadow:inset 0 1px #fff,0 20px 44px #61394f13,0 3px 9px #61394f0a}
 .finance-period{min-width:175px}.finance-period label,.expense-card label{display:block;font-size:13px;font-weight:700;margin-bottom:4px}
 .app-main .finance-metrics{grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))}
+.finance-daily{margin:0 0 22px}.finance-daily .metrics{margin:0;grid-template-columns:repeat(2,minmax(0,1fr))}.finance-daily h2{margin:0 0 4px;font-size:23px;letter-spacing:-.035em}.finance-daily .sectionHead{margin-bottom:10px}
 .app-main .finance-stat b{font-size:clamp(18px,2.3vw,27px);overflow-wrap:anywhere}
 .app-main .cash-stat{background:linear-gradient(145deg,#faeef5,#eedce8)}
 .finance-layout{display:grid;grid-template-columns:minmax(0,2fr) minmax(230px,1fr);gap:16px;align-items:start}
@@ -848,6 +849,7 @@ dialog#movement #movePayField,#financeEditDialog #financeEditPayField{grid-colum
   <div class="hero"><div><h1 id="financeTitle">Financeiro</h1><p id="financeRange"></p></div>
   <div class="finance-period"><label for="financeMonth">Mês de referência</label><select id="financeMonth"></select></div></div>
   <div class="metrics finance-metrics" id="financeTotals"></div>
+  <div class="finance-daily" id="financeDaily" hidden></div>
     <section class="card"><div class="sectionHead"><h2>Movimentações</h2><button id="printFinance" type="button">Imprimir</button></div>
     <div class="tableWrap" id="financeTable"></div></section>
 </section>
@@ -1783,6 +1785,19 @@ function renderFinance(){
   $('financeTotals').innerHTML=financeLabels.map(([key,label])=>
     '<article class="metric finance-stat '+(key==='received'?'cash-stat':'')+'" role="button" tabindex="0" data-fstat="'+key+'" title="Ver clientes"><span>'+label+'</span><b>'+
     brl(totals[key])+'</b>'+'</article>').join('');
+  const dailyBox=$('financeDaily');
+  if(month===now){
+    const dayRows=rows.filter(row=>row.date===today);
+    const soldToday=dayRows.filter(row=>row.kind==='sale'||row.kind==='direct').reduce((sum,row)=>sum+row.amount,0);
+    const receivedToday=dayRows.filter(row=>row.kind==='credit'||row.kind==='direct').reduce((sum,row)=>sum+row.amount,0);
+    dailyBox.hidden=false;
+    dailyBox.innerHTML='<div class="sectionHead"><div><h2>Hoje</h2><small>'+dateLabel(today)+' · funcionamento das 8h às 18h</small></div></div>'+
+      '<div class="metrics"><article class="metric"><span>Vendido hoje</span><b>'+brl(soldToday)+'</b></article>'+
+      '<article class="metric cash-stat"><span>Entrou hoje</span><b>'+brl(receivedToday)+'</b></article></div>';
+  }else{
+    dailyBox.hidden=true;
+    dailyBox.innerHTML='';
+  }
   const headers='<thead><tr><th>Data</th><th>Tipo</th><th>Descrição</th><th>Pagamento</th><th>Valor</th><th>Ação</th></tr></thead>';
   const items=rows.map(row=>'<tr><td>'+dateLabel(row.date)+'</td><td>'+row.label+'</td><td>'+esc(row.memo)+'</td><td>'+esc(row.payment||'—')+'</td><td class="noWrap mono">'+brl(row.amount)+'</td><td>'+(row.kind==='direct'?'<small>Editar na aba Vendas</small>':'<div class="row-actions"><button type="button" class="finance-edit" data-finance-edit="'+esc(row.recordId)+'" data-kind="'+row.kind+'" data-entry="'+esc(row.entryId||'')+'">Editar</button>'+(row.kind==='sale'?trashButton('clear-sale',row.recordId,'Apagar venda'):'')+'</div>')+'</td></tr>').join('');
   $('financeTable').innerHTML=(totals.undated?'<p><small>'+totals.undated+' venda(s) sem data. Complete a data na ficha para incluí-las no mês correto.</small></p>':'')+
@@ -1977,6 +1992,7 @@ $('printFinance').onclick=()=>{
   imprimirRelatorio('Financeiro · '+monthLabel(month),
     '<p>'+esc($('financeRange').textContent||monthLabel(month))+'</p>'+
     financeLabels.map(([key,label])=>'<div>'+label+': '+brl(financeData(month).totals[key])+'</div>').join('')+
+    (month===currentMonth()?(()=>{const dayRows=financeData(month).rows.filter(row=>row.date===isoToday());const sold=dayRows.filter(row=>row.kind==='sale'||row.kind==='direct').reduce((sum,row)=>sum+row.amount,0);const received=dayRows.filter(row=>row.kind==='credit'||row.kind==='direct').reduce((sum,row)=>sum+row.amount,0);return '<div>Hoje ('+dateLabel(isoToday())+') · Vendido hoje: '+brl(sold)+' · Entrou hoje: '+brl(received)+'</div>';})():'')+
     ($('financeTable').innerHTML||'<p>Sem registros neste mês.</p>'));
 };
 function renderExpenses(){
