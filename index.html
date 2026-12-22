@@ -1302,11 +1302,11 @@ function syncDown(rebalance=true) {
   const raw = fields.namedItem('downPayment').value.trim();
   const current = draft.entries.find(item=>item.down);
   const sale = saleAmount();
-  if(!raw) {
+  const cents = raw ? centsFrom(raw) : 0;
+  if(!raw || cents===0) {
     if(current) draft.entries = draft.entries.filter(item=>!item.down);
     else if(!rebalance) return true;
   } else {
-    const cents = centsFrom(raw);
     if(!Number.isSafeInteger(cents) || cents<=0 || cents>999999999) {$('editorError').textContent='Informe um valor válido para a entrada.'; return false;}
     if(Number.isSafeInteger(sale) && sale>0 && cents>=sale) {$('editorError').textContent='A entrada deve ser menor que o valor da venda.'; return false;}
     const date = fields.namedItem('saleDate').value || isoToday();
@@ -1481,11 +1481,11 @@ function formData(){return Object.fromEntries([...new FormData($('clientForm'))]
 $('clientForm').onsubmit=async event=>{
   event.preventDefault();
   if(!ready || saving) return;
-  if(syncDown(false)===false) return;
+  if(syncDown(true)===false) return;
   const data=formData();
   const payOk=['Dinheiro','Pix','Cartão de crédito','Cartão de débito'].includes(data.payment);
-  if(!data.name || (data.sale && !payOk) || (data.payment && !payOk) || (data.sale && (!Number.isSafeInteger(centsFrom(data.sale)) || centsFrom(data.sale)>999999999))){
-    $('editorError').textContent='Preencha o nome. Para lançar uma venda, informe um valor válido e selecione a forma de pagamento.'; return;
+  if(!data.name || (data.payment && !payOk) || (data.sale && (!Number.isSafeInteger(centsFrom(data.sale)) || centsFrom(data.sale)>999999999))){
+    $('editorError').textContent='Preencha o nome. Para lançar uma venda, informe um valor válido.'; return;
   }
   const originalRevision=draft.revision;
   const edit={...draft,data,revision:originalRevision+1};
