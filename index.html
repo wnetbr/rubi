@@ -1073,11 +1073,20 @@ function splitWhole(total,count) {
   if(base<1) return null;
   return Array.from({length:count},(_,i)=>(base+(i<extra?1:0))*100+(i===count-1?cents:0));
 }
+function validIsoDate(value) {
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(value||'')) return false;
+  const date=new Date(value+'T00:00:00Z');
+  return !Number.isNaN(date.getTime()) && date.toISOString().slice(0,10)===value;
+}
+function isOverdue(item,today=isoToday()) {
+  return Boolean(item && item.due>0 && validIsoDate(item.date) && item.date<today);
+}
 function summary(record) {
   const items = pending(record.entries);
   const next = items[0]?.date;
   const today = isoToday();
-  const status = !next ? 'em-dia' : next<today ? 'vencidos' : next<=plusDays(today,7) ? 'vencendo' : 'em-dia';
+  const nextValid = items.find(item=>validIsoDate(item.date))?.date;
+  const status = items.some(item=>isOverdue(item,today)) ? 'vencidos' : nextValid && nextValid<=plusDays(today,7) ? 'vencendo' : 'em-dia';
   return {record,next,status,nextDue:items[0]?.due,total:items.reduce((sum,item)=>sum+item.due,0)};
 }
 $('avatarPhoto').onload=event=>{event.currentTarget.hidden=false;};
@@ -1302,7 +1311,7 @@ function ledgerRows(entries,editable) {
 function planRows(entries,editable) {
  const today=isoToday();
  return planList(entries).map((item,idx,all)=>{
-  const state=item.due<=0?'Quitada':item.alloc>0?'Parcial':item.date<today?'Vencida':'Em aberto';
+  const state=item.due<=0?'Quitada':isOverdue(item,today)?'Vencida':item.alloc>0?'Parcial':'Em aberto';
   return '<tr><td>'+dateLabel(item.date)+(all.length>1?'<small>Parcela '+(idx+1)+'/'+all.length+'</small>':'')+'</td><td class="mono noWrap">'+brl(item.due)+'</td><td>'+state+'</td>'+(editable?'<td class="ledger-actions"><button type="button" data-due="'+esc(item.id)+'">Editar</button></td>':'')+'</tr>';
  }).join('');
 }
@@ -1330,6 +1339,7 @@ function downTotal(entries) {
   return entries.filter(item=>item.down).reduce((n,item)=>n+item.amount,0);
 }
 function rebalanceToTarget() {
+  if(calcModeOf(draft)==='manual') return '';
   const plan = planList(draft.entries);
   const sale = saleAmount();
   if(!plan.length || !Number.isSafeInteger(sale) || sale<=0) return '';
@@ -1533,6 +1543,7 @@ $('clientForm').onsubmit=async event=>{
     $('editorError').textContent='Preencha o nome. Para lançar uma venda, informe um valor válido.'; return;
   }
   const originalRevision=draft.revision;
+  data.calcMode=calcModeOf(draft);
   const edit={...draft,data,revision:originalRevision+1};
   saving=true;
   $('save').disabled=true;
@@ -1684,7 +1695,7 @@ function renderHome(){
   const {totals}=financeData(month);
   const stats=[
     ['Clientes com movimento no mês',monthlyClients.length],
-    ['Clientes com parcelas vencidas no mês',unpaid.filter(items=>items.some(item=>item.date<today)).length],
+    ['Clientes com parcelas vencidas no mês',unpaid.filter(items=>items.some(item=>isOverdue(item,today))).length],
     ['Parcelas do mês em aberto',brl(unpaid.flat().reduce((sum,item)=>sum+item.due,0))],
     ['Recebido neste mês',brl(totals.received)]
   ];
@@ -2466,6 +2477,14 @@ $('saleForm').onsubmit=async event=>{
 
 /* ===== Calculadora de parcelas (automática e manual) ===== */
 let calcManual={values:[],dates:[]};
+function calcModeOf(record) {
+  if(record?.data?.calcMode==='manual' || record?.data?.calcMode==='auto') return record.data.calcMode;
+  const existing=planList(record?.entries||[]);
+  if(existing.length<2) return 'auto';
+  const total=existing.reduce((sum,item)=>sum+item.amount,0);
+  const auto=splitWhole(total,existing.length)||splitCents(total,existing.length);
+  return existing.some((item,i)=>item.amount!==auto[i]) ? 'manual' : 'auto';
+}
 const centsText = c => (c/100).toFixed(2).replace('.',',');
 function calcTarget(){const s=saleAmount();return Number.isSafeInteger(s)&&s>0?s-downTotal(draft.entries):NaN;}
 function splitCents(total,count){const base=Math.floor(total/count),extra=total%count;return Array.from({length:count},(_,i)=>base+(i<extra?1:0));}
@@ -2505,7 +2524,7 @@ function renderCalc(){
 $('openCalc').onclick=()=>{
   if(!draft||saving) return;
   const f=$('calcForm').elements,existing=planList(draft.entries);
-  f.calcMode.value='auto';
+  f.calcMode.value=calcModeOf(draft);
   f.count.value=existing.length||1;
   f.first.value=existing[0]?.date||plusMonths(isoToday(),1);
   calcManual={values:existing.map(d=>centsText(d.amount)),dates:existing.map(d=>d.date)};
@@ -2533,6 +2552,7 @@ $('calcForm').onsubmit=event=>{
     $('calcError').textContent='A soma das parcelas precisa ser igual ao saldo.';
     return;
   }
+  draft.data.calcMode=calcParams().auto?'auto':'manual';
   draft.entries=draft.entries.filter(x=>x.type!=='debit');
   draft.entries.forEach(x=>{if(x.type==='credit')x.parcel='';});
   items.forEach(it=>draft.entries.push({id:id(),type:'debit',date:it.date,memo:'Saldo',amount:it.amount}));
