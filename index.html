@@ -777,7 +777,7 @@ dialog#calcDialog{width:min(580px,calc(100% - 22px))}
 .calc-rows{display:grid;gap:8px;margin:12px 0;max-height:42vh;overflow:auto;padding:2px}
 .calc-row{display:grid;grid-template-columns:44px minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:center;padding:8px 10px;border:1px solid #eadde5;border-radius:13px;background:#fff}
 .calc-row span{font-weight:800;color:#762441;font-size:13px}.calc-row input{min-height:40px}
-dialog#movement #movePayField,#financeEditDialog #financeEditPayField{grid-column:1/-1}
+dialog#movement #movePayField,#financeEditDialog #financeEditPayField,#financeEditDialog #financeEditParcelField{grid-column:1/-1}
 #vendas .expense-card select{width:100%}
 </style>
 <style id="selects-veludo">
@@ -938,7 +938,7 @@ dialog#movement #movePayField,#financeEditDialog #financeEditPayField{grid-colum
 <fieldset class="account-panel"><legend>Compra</legend><div class="account-top"><div><small>Saldo em aberto</small><strong id="balance" class="balance-value"></strong></div><div class="account-actions"><button type="button" id="addDebit">Definir vencimento</button><button type="button" id="openCalc">Calculadora de parcelas</button><button type="button" class="primary" id="addCredit">＋ Pagamento</button></div></div><div class="tableWrap"><table class="plan-table"><thead><tr><th>Vencimento</th><th>Saldo</th><th>Situação</th><th></th></tr></thead><tbody id="plan"></tbody></table></div><p id="planNote" class="plan-note"></p><div class="history-head"><h3>Histórico</h3><small id="ledgerSummary"></small></div><div class="tableWrap"><table><thead><tr><th>Data</th><th>Descrição</th><th>Débito</th><th>Crédito</th><th>D/C</th><th>Saldo</th><th></th></tr></thead><tbody id="ledger"></tbody></table></div></fieldset>
 <div class="notice" id="editorError" role="alert"></div><div class="dialogFoot"><button type="button" id="printFicha">Imprimir ficha</button><button type="button" data-close="editor">Fechar</button><button class="primary" id="save">Salvar cadastro</button></div></form></dialog>
 <dialog id="movement" aria-labelledby="movementTitle"><form id="moveForm"><div class="sectionHead"><h2 id="movementTitle"></h2><button type="button" data-close="movement" aria-label="Fechar lançamento">✕</button></div><div class="grid"><label><span id="moveDateLabel">Primeiro vencimento</span><input name="date" type="date" required></label><label id="moveAmountField">Valor pago (R$)<input name="amount" inputmode="decimal" placeholder="0,00" required></label><label id="moveMemoField">Histórico<input name="memo" maxlength="160" required></label><label id="movePayField">Forma de pagamento<select name="payment"><option value="">Selecione</option><option value="Dinheiro">Dinheiro</option><option value="Pix">Pix</option><option value="Cartão de crédito">Cartão de crédito</option><option value="Cartão de débito">Cartão de débito</option></select></label><label id="parcelField" class="wide">Parcela a pagar<select name="parcel"></select></label></div><div class="notice" id="moveError" role="alert"></div><div class="dialogFoot"><button type="button" data-close="movement">Cancelar</button><button class="primary">Confirmar lançamento</button></div></form></dialog>
-<dialog id="financeEditDialog" aria-labelledby="financeEditTitle"><form id="financeEditForm"><div class="sectionHead"><h2 id="financeEditTitle">Editar movimentação</h2><button type="button" data-close="financeEditDialog" aria-label="Fechar edição">✕</button></div><div class="grid"><label>Data<input name="date" type="date" required></label><label>Valor (R$)<input name="amount" inputmode="decimal" required></label><label class="wide" id="financeEditMemoField">Descrição<input name="memo" maxlength="160"></label><label id="financeEditPayField">Forma de pagamento<select name="payment"><option value="">Selecione</option><option value="Dinheiro">Dinheiro</option><option value="Pix">Pix</option><option value="Cartão de crédito">Cartão de crédito</option><option value="Cartão de débito">Cartão de débito</option></select></label></div><p class="notice" id="financeEditHint"></p><div class="notice" id="financeEditError" role="alert"></div><div class="dialogFoot"><button type="button" data-close="financeEditDialog">Cancelar</button><button class="primary" id="saveFinanceEdit">Salvar alterações</button></div></form></dialog>
+<dialog id="financeEditDialog" aria-labelledby="financeEditTitle"><form id="financeEditForm"><div class="sectionHead"><h2 id="financeEditTitle">Editar movimentação</h2><button type="button" data-close="financeEditDialog" aria-label="Fechar edição">✕</button></div><div class="grid"><label>Data<input name="date" type="date" required></label><label>Valor (R$)<input name="amount" inputmode="decimal" required></label><label class="wide" id="financeEditMemoField">Descrição<input name="memo" maxlength="160"></label><label id="financeEditPayField">Forma de pagamento<select name="payment"><option value="">Selecione</option><option value="Dinheiro">Dinheiro</option><option value="Pix">Pix</option><option value="Cartão de crédito">Cartão de crédito</option><option value="Cartão de débito">Cartão de débito</option></select></label><label id="financeEditParcelField">Parcela vinculada<select name="parcel"></select></label></div><p class="notice" id="financeEditHint"></p><div class="notice" id="financeEditError" role="alert"></div><div class="dialogFoot"><button type="button" data-close="financeEditDialog">Cancelar</button><button class="primary" id="saveFinanceEdit">Salvar alterações</button></div></form></dialog>
 <dialog id="financeListDialog" aria-labelledby="financeListTitle"><div class="sectionHead"><h2 id="financeListTitle"></h2><button type="button" data-close="financeListDialog" aria-label="Fechar">✕</button></div><p id="financeListNote"></p><div class="tableWrap" id="financeListBody"></div><div class="dialogFoot"><button type="button" data-close="financeListDialog">Fechar</button></div></dialog>
 <dialog id="calcDialog" aria-labelledby="calcTitle"><form id="calcForm" autocomplete="off">
 <div class="sectionHead"><h2 id="calcTitle">Calculadora de parcelas</h2><button type="button" data-close="calcDialog" aria-label="Fechar">✕</button></div>
@@ -1505,13 +1505,14 @@ function openMove(type,parcelId=''){
   }).join('');
   const selected=openParcels.find(item=>item.id===parcelId);
   form.elements.parcel.value=selected?selected.id:'';
-  if(selected) form.elements.amount.value=(selected.due/100).toFixed(2).replace('.',',');
+  if(selected){form.elements.amount.value=(selected.due/100).toFixed(2).replace('.',',');if(validDate(selected.date))form.elements.date.value=selected.date;}
   $('moveError').textContent='';
   $('movement').showModal();
 }
 $('moveForm').elements.parcel.addEventListener('change',event=>{
   const item=planList(draft?.entries||[]).find(x=>x.id===event.target.value && x.due>0);
-  if(item) $('moveForm').elements.amount.value=(item.due/100).toFixed(2).replace('.',',');
+  if(item){$('moveForm').elements.amount.value=(item.due/100).toFixed(2).replace('.',',');if(validDate(item.date))$('moveForm').elements.date.value=item.date;}
+  else $('moveForm').elements.date.value=isoToday();
 });
 $('addDebit').onclick=()=>openMove('debit');
 $('addCredit').onclick=()=>openMove('credit');
@@ -1527,12 +1528,12 @@ $('moveForm').onsubmit=event=>{
     const amount=centsFrom(form.amount);
     const memo=form.memo.trim();
     const open=ledgerTotal(draft.entries)-paidTotal(draft.entries);
-    if(!Number.isSafeInteger(amount)||amount<=0||amount>999999999||!memo||amount>open||form.date>isoToday()){
+    const parcel=form.parcel?planList(draft.entries).find(item=>item.id===form.parcel && item.due>0):null;
+    if(!Number.isSafeInteger(amount)||amount<=0||amount>999999999||!memo||amount>open||(form.date>isoToday()&&!(parcel&&form.date===parcel.date))){
       $('moveError').textContent='Informe o histórico e use uma data até hoje e um valor positivo até o saldo ('+brl(Math.max(open,0))+').';
       return;
     }
     if(!paymentList.includes(form.payment)){$('moveError').textContent='Selecione a forma de pagamento.';return;}
-    const parcel=form.parcel?planList(draft.entries).find(item=>item.id===form.parcel && item.due>0):null;
     if(form.parcel && !parcel){$('moveError').textContent='Selecione uma parcela em aberto.';return;}
     if(parcel && amount>parcel.due){$('moveError').textContent='O valor ultrapassa o saldo desta parcela ('+brl(parcel.due)+').';return;}
     draft.entries.push({id:id(),type:'credit',date:form.date,memo,amount,parcel:parcel?parcel.id:'',payment:form.payment});
@@ -1996,11 +1997,21 @@ $('financeTable').onclick=event=>{
   form.elements.amount.disabled=kind==='sale'&&record.entries.length>0;
   form.elements.memo.disabled=kind==='sale';
   form.elements.payment.value=kind==='sale'?(record.data.payment||''):(entry.payment||record.data.payment||'');
+  const parcels=kind==='credit'&&!entry.down?planList(record.entries):[];
+  $('financeEditParcelField').hidden=!parcels.length;
+  form.elements.parcel.disabled=!parcels.length;
+  form.elements.parcel.innerHTML='<option value="">Da mais antiga para a mais nova</option>'+parcels.map((item,idx,all)=>'<option value="'+esc(item.id)+'">'+(all.length>1?'Parcela '+(idx+1)+'/'+all.length:'Saldo')+' · vencimento '+dateLabel(item.date)+' · '+brl(item.amount)+'</option>').join('');
+  form.elements.parcel.value=parcels.some(item=>item.id===entry?.parcel)?entry.parcel:'';
   $('financeEditTitle').textContent=kind==='sale'?'Editar venda':'Editar recebimento';
   $('financeEditHint').textContent=kind==='sale'&&record.entries.length>0?'A data pode ser alterada. O valor fica bloqueado porque já existem parcelas ou pagamentos vinculados.':'Altere os dados e salve. A atualização será gravada no cadastro original do cliente.';
   $('financeEditError').textContent='';
   $('financeEditDialog').showModal();
 };
+$('financeEditForm').elements.parcel.addEventListener('change',event=>{
+  const record=records.find(item=>item.id===financeEditTarget?.recordId);
+  const item=record?planList(record.entries).find(x=>x.id===event.target.value):null;
+  if(item&&validDate(item.date))$('financeEditForm').elements.date.value=item.date;
+});
 $('financeEditForm').onsubmit=async event=>{
   event.preventDefault();
   if(!financeEditTarget||!ready||saving)return;
@@ -2034,6 +2045,16 @@ $('financeEditForm').onsubmit=async event=>{
     if(amount>Math.max(sale-down-otherCredits,0)){
       $('financeEditError').textContent='O valor informado ultrapassa o saldo disponível ('+brl(Math.max(sale-down-otherCredits,0))+').';return;
     }
+    const parcelId=target.down?'':form.elements.parcel.value;
+    if(parcelId){
+      const parcel=edit.entries.find(item=>item.id===parcelId&&item.type==='debit');
+      if(!parcel){$('financeEditError').textContent='Selecione uma parcela válida.';return;}
+      const linkedOthers=edit.entries.filter(item=>item.type==='credit'&&item.id!==target.id&&item.parcel===parcelId).reduce((sum,item)=>sum+item.amount,0);
+      if(amount>Math.max(parcel.amount-linkedOthers,0)){
+        $('financeEditError').textContent='O valor ultrapassa o saldo desta parcela ('+brl(Math.max(parcel.amount-linkedOthers,0))+').';return;
+      }
+    }
+    target.parcel=parcelId;
     target.date=date;target.amount=amount;target.memo=memo||'Pagamento';
     if(pay)target.payment=pay;
   }
